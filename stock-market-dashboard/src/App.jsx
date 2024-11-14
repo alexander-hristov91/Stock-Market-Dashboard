@@ -1,7 +1,12 @@
 import "./App.css";
+import Chart from "./components/Chart/Chart";
+import Header from "./components/Header/Header";
 
 function App() {
-  return <>Stock Market Dashboard</>;
+  return <>
+    <Header />
+    <Chart />
+  </>;
 }
 
 export default App;
