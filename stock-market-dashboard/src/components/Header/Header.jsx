@@ -20,8 +20,7 @@ export default function Header() {
         <NavLink to="/">Home</NavLink><br />
         {user && (
           <>
-            <NavLink to="/stocks">Stocks</NavLink>
-            <NavLink to="/stocks/stock">View Stock</NavLink>
+            <NavLink to="/mystocks">MyStocks</NavLink>
           </>
         )}
         {!user && <NavLink to="/login">Login</NavLink>}<br />

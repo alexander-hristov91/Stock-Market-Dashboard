@@ -11,6 +11,8 @@ import { auth } from "./config/firebase-config";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AppContext } from "./state/app.context";
 import Home from "./views/Home/Home";
+import ProtectedRoute from "./hoc/ProtectedRoute";
+import MyStocks from "./components/MyStocks/MyStocks";
 
 function App() {
   const [appState, setAppState] = useState({
@@ -38,7 +40,8 @@ function App() {
       <AppContext.Provider value={{ ...appState, setAppState }}>
         <Header />
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>}/>
+          <Route path="/mystocks" element={<ProtectedRoute><MyStocks /></ProtectedRoute>}/>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="*" element={<NotFound />} />
