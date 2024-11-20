@@ -1,23 +1,27 @@
-/* App.css */
-
-/* General styles */
-body {
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 0;
-  background-color: #f4f4f4;
-}
-
-h1 {
-  text-align: center;
-  color: #333;
-}
-
 /* Header styles */
 header {
   background-color: #0073e6;
   color: white;
-  padding: 1rem;
+  padding: 10px 20px; /* Намален padding */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000; /* За да се уверите, че header-ът ще бъде върху останалото съдържание */
+  display: flex;
+  justify-content: space-between; /* Разпределя съдържанието на header-а */
+  align-items: center; /* Центрира съдържанието по височина */
+}
+
+header h1 {
+  font-size: 1.5rem; /* Намален размер на текста за заглавието */
+  margin: 0; /* Премахване на margin */
+}
+
+/* Навигация */
+header nav {
+  display: flex; /* Подреждаме линковете като линия */
+  align-items: center; /* Центрираме бутоните по вертикала */
 }
 
 header nav a {
@@ -36,33 +40,11 @@ button {
   color: rgb(198, 14, 14);
   border: none;
   cursor: pointer;
+  margin-left: 10px; /* Разстояние между бутоните */
 }
 
 button:hover {
   background-color: #005bb5;
-}
-
-/* Auth pages */
-.auth-container {
-  max-width: 400px;
-  margin: 50px auto;
-  padding: 20px;
-  background-color: white;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-}
-
-.auth-container input {
-  width: 100%;
-  padding: 10px;
-  margin-bottom: 10px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-}
-
-/* Home page */
-.home-container {
-  text-align: center;
-  padding: 20px;
 }
 
 /* Footer */
@@ -76,23 +58,8 @@ footer {
   bottom: 0;
 }
 
-/* App.css or Home specific CSS */
+/* Home page */
 .home-container {
-  padding: 20px;
+  text-align: center;
+  padding-top: 70px; /* Добавен padding отгоре, за да се избегне скриването на съдържанието от header-а */
 }
-
-.chart-container {
-  margin-bottom: 20px;
-}
-
-.data-grid-container {
-  width: 100%;
-  height: 500px; /* Adjust based on your preference */
-}
-
-.react-grid-Container {
-  background-color: #f4f4f4;
-  border-radius: 8px;
-  padding: 10px;
-}
-

@@ -38,6 +38,7 @@ function App() {
   return (
     <BrowserRouter>
       <AppContext.Provider value={{ ...appState, setAppState }}>
+      <div className="app-container">
         <Header />
         <Routes>
           <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>}/>
@@ -47,6 +48,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         <footer>&copy;2024</footer>
+        </div>
       </AppContext.Provider>
     </BrowserRouter>
   );
