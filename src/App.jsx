@@ -1,22 +1,15 @@
+import { CssBaseline } from "@mui/material"
+import { ThemeProvider } from "@mui/material/styles"
 import { useEffect, useState } from "react"
-import "./App.css"
-import Chart from "./components/Chart/Chart"
-import Header from "./components/Header/Header"
-import Login from "./views/Login/Login"
-import Register from "./views/Register/Register"
-import NotFound from "./views/NotFound/NotFound"
 import { useAuthState } from "react-firebase-hooks/auth"
-import { getUserData } from "./services/users.service"
-import { auth } from "./config/firebase-config"
-import { BrowserRouter, Route, Routes } from "react-router-dom"
-import { AppContext } from "./state/app.context"
-import Home from "./views/Home/Home"
-import ProtectedRoute from "./hoc/ProtectedRoute"
-import MyStocks from "./components/MyStocks/MyStocks"
 import { Provider } from "react-redux"
+import "./App.css"
 import { store } from "./app/store"
-import Counter from "./components/counter/Counter"
-import Quotes from "./components/quotes/Quotes"
+import { auth } from "./config/firebase-config"
+import Routes from "./Routes"
+import { getUserData } from "./services/users.service"
+import { AppContext } from "./state/app.context"
+import theme from "./theme"
 
 function App() {
     const [appState, setAppState] = useState({
@@ -26,8 +19,6 @@ function App() {
 
     const [user, loading, error] = useAuthState(auth)
 
-    const test = (paramTest1, paramTest2, paramTest3, paramTest4, paramTest5, paramTest6, paramTest7, paramTest8, paramTest9, paramTest10, paramTest11, paramTest12) => {}
-
     if (appState.user !== user) {
         setAppState({ ...appState, user })
     }
@@ -35,60 +26,26 @@ function App() {
     useEffect(() => {
         if (!user) return
 
+        // Added to prevent infinite rerender
+        if (!appState.user) return
+        if (!appState.user.uid) return
+        if (appState.user === user) return
+
         getUserData(appState.user.uid).then((data) => {
             const userData = data[Object.keys(data)[0]]
             setAppState({ ...appState, userData })
         })
-    }, [user])
+    }, [user, appState])
 
     return (
-        <BrowserRouter>
-            <AppContext.Provider value={{ ...appState, setAppState }}>
-                <Provider store={store}>
-                    <div className="app-container">
-                        <Header />
-                        <Routes>
-                            <Route
-                                path="/"
-                                element={
-                                    <ProtectedRoute>
-                                        <Home />
-                                    </ProtectedRoute>
-                                }
-                            />
-                            <Route
-                                path="/counter"
-                                element={
-                                    <ProtectedRoute>
-                                        <Counter />
-                                    </ProtectedRoute>
-                                }
-                            />
-                            <Route
-                                path="/quotes"
-                                element={
-                                    <ProtectedRoute>
-                                        <Quotes />
-                                    </ProtectedRoute>
-                                }
-                            />
-                            <Route
-                                path="/mystocks"
-                                element={
-                                    <ProtectedRoute>
-                                        <MyStocks />
-                                    </ProtectedRoute>
-                                }
-                            />
-                            <Route path="/login" element={<Login />} />
-                            <Route path="/register" element={<Register />} />
-                            <Route path="*" element={<NotFound />} />
-                        </Routes>
-                        <footer>&copy;2024</footer>
-                    </div>
-                </Provider>
-            </AppContext.Provider>
-        </BrowserRouter>
+        <AppContext.Provider value={{ ...appState, setAppState }}>
+            <Provider store={store}>
+                <ThemeProvider theme={theme}>
+                    <CssBaseline />
+                    <Routes />
+                </ThemeProvider>
+            </Provider>
+        </AppContext.Provider>
     )
 }
 

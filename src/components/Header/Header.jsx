@@ -1,7 +1,8 @@
+import { AppBar } from "@mui/material"
 import { useContext } from "react"
 import { NavLink, useNavigate } from "react-router-dom"
-import { AppContext } from "../../state/app.context"
 import { logoutUser } from "../../services/auth.service"
+import { AppContext } from "../../state/app.context"
 
 export default function Header() {
     const { user, userData, setAppState } = useContext(AppContext)
@@ -14,10 +15,10 @@ export default function Header() {
     }
 
     return (
-        <header>
+        <AppBar position="sticky">
             <h1>Stock Market Dashboard</h1>
             <nav>
-                <NavLink to="/">Home</NavLink>
+                <NavLink to="/home">Home</NavLink>
                 <br />
                 {user && (
                     <>
@@ -35,6 +36,6 @@ export default function Header() {
                 {user && <button onClick={logout}>LogOut</button>}
             </nav>
             {userData && <p>Welcome, {userData.handle}</p>}
-        </header>
+        </AppBar>
     )
 }
