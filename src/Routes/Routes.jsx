@@ -1,13 +1,11 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
-
-import MyStocks from "./components/MyStocks/MyStocks"
-import ProtectedRoute from "./hoc/ProtectedRoute"
-import Container from "./views/Container/Container"
-import Home from "./views/Home/Home"
-import Login from "./views/Login/Login"
-import Register from "./views/Register/Register"
-
-import NotFound from "./views/NotFound/NotFound"
+import MyStocks from "../components/MyStocks/MyStocks"
+import Container from "../views/Container/Container"
+import Home from "../views/Home/Home"
+import Login from "../views/Login/Login"
+import Register from "../views/Register/Register"
+import NotFound from "./NotFound"
+import ProtectedRoute from "./ProtectedRoute"
 
 const Routes = () => {
     const router = createBrowserRouter([
@@ -18,7 +16,7 @@ const Routes = () => {
             children: [
                 {
                     index: true,
-                    element: <Login />,
+                    element: <Login />, // welcome page? only if we have time
                 },
                 {
                     path: "login",

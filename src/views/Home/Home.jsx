@@ -1,74 +1,45 @@
-import React, { useState, useEffect } from "react";
-import Chart from "../../components/Chart/Chart"; // Adjust if needed
-import DataGrid from "../../views/DataGrid/DataGrid"; // Adjust if needed
+import { Box } from "@mui/material"
+import React, { useCallback, useMemo, useState } from "react"
+import Chart from "../../components/Chart/Chart"
+import EnhancedTable from "../../components/DataTable/EnhancedTable"
+import { homeTableFormatter } from "../../components/DataTable/Formatters/homeFormatter"
+import Dates from "../../components/Dates/Dates"
+import Search from "../../components/Search/Search"
+import useGetSymbolData from "../../services/hooks/useGetSymbolData"
+import useGetSymbols from "../../services/hooks/useGetSymbols"
 
 const Home = () => {
-  const [rows, setRows] = useState([]);
-  const [columns] = useState([
-    { key: "checkbox", name: "Show Chart", editable: false, width: 50 },
-    { key: "symbol", name: "Symbol", editable: true, width: 150 },
-    { key: "name", name: "Name", editable: true, width: 200 },
-    { key: "price", name: "Price", editable: true, width: 120 },
-    { key: "change", name: "Change", editable: true, width: 120 },
-    { key: "percentChange", name: "%Change", editable: true, width: 120 },
-    { key: "volume", name: "Volume", editable: true, width: 120 },
-    { key: "avgVolume", name: "AVG. Volume", editable: true, width: 120 },
-    { key: "marketCap", name: "Market Cap", editable: true, width: 120 },
-    { key: "peRatio", name: "P/E Ratio", editable: true, width: 120 },
-    { key: "oneDayChart", name: "1 Day Chart", editable: true, width: 150 },
-  ]);
+    const [searchInput, setSearchInput] = useState("")
+    const [selectedSymbol, setSelectedSymbol] = useState(null)
 
-  // Simulate API data fetch
-  useEffect(() => {
-    const fetchData = () => {
-      const mockData = [
-        {
-          id: 1,
-          checkbox: false,
-          symbol: "AAPL",
-          name: "Apple Inc.",
-          price: "$145.30",
-          change: "+1.50",
-          percentChange: "+1.04%",
-          volume: "50,000,000",
-          avgVolume: "55,000,000",
-          marketCap: "$2.5T",
-          peRatio: "30.4",
-          oneDayChart: "Chart here",
-        },
-        {
-          id: 2,
-          checkbox: false,
-          symbol: "GOOGL",
-          name: "Alphabet Inc.",
-          price: "$2750.60",
-          change: "-20.50",
-          percentChange: "-0.74%",
-          volume: "1,200,000",
-          avgVolume: "1,300,000",
-          marketCap: "$1.8T",
-          peRatio: "25.5",
-          oneDayChart: "Chart here",
-        },
-      ];
+    const [fromDate, setFromDate] = useState(null)
+    const [toDate, setToDate] = useState(null)
 
-      setRows(mockData);
-    };
+    const { data: symbolsData, error: errorLoadingSymbols, loading: loadingSymbols } = useGetSymbols(searchInput)
+    const { data: symbolData, error: errorLoadingSymbol, loading: loadingSymbol } = useGetSymbolData(selectedSymbol, fromDate, toDate)
+    const { headCells, rows } = useMemo(() => (symbolsData ? homeTableFormatter(symbolsData) : { headCells: null, rows: null }), [symbolsData])
 
-    fetchData();
-  }, []);
+    const handleDateChange = useCallback((from, to) => {
+        setFromDate(from)
+        setToDate(to)
+    }, [])
 
-  const handleRowsChange = (newRows) => {
-    setRows(newRows);
-  };
+    const handleRowSelect = useCallback((id) => {
+        setSelectedSymbol(id)
+    }, [])
 
-  return (
-    <div className="home-container">
-      <h1>Welcome to the Stock Market Dashboard</h1>
-      <Chart chartData={[]} /> {/* Replace with real chart data */}
-      <DataGrid rows={rows} columns={columns} onRowsChange={handleRowsChange} />
-    </div>
-  );
-};
+    const handleSearchEvent = (event) => {
+        setSearchInput(event.target.value)
+    }
 
-export default Home;
+    return (
+        <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", width: "90vw", gap: "1rem", marginTop: "1rem" }}>
+            <Dates max={symbolData ? symbolData.metaData.maxDate : null} min={symbolData ? symbolData.metaData.minDate : null} onDatesChange={handleDateChange} />
+            <Chart symbolData={symbolData} />
+            <Search label="Search stocks" onChange={handleSearchEvent} delay={500} />
+            <EnhancedTable headCells={headCells} rows={rows} onRowSelect={handleRowSelect} loading={loadingSymbols} skeleton={{ cols: 9, rows: 5 }} />
+        </Box>
+    )
+}
+
+export default Home

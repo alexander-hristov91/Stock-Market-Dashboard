@@ -1,70 +1,57 @@
+import { Box, Paper } from "@mui/material"
 import { createChart } from "lightweight-charts"
-import PropTypes from "prop-types"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { symbolDataFormatterResType } from "../../utils/symbolDataFormatter"
 
-import data from "./chartData.json"
-
-const Chart = ({ symbol = "AAPL", interval = "5min" }) => {
+/** NOT FINISHED */
+const Chart = ({ symbolData }) => {
     const chartContainerRef = useRef(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
 
-    const sampleData = useMemo(() => {
-        // "1. Information": "Weekly Prices (open, high, low, close) and Volumes",
-        // "2. Symbol": "IBM",
-        // "3. Last Refreshed": "2024-11-29",
-        // "4. Time Zone": "US/Eastern"
-
-        // const meta = data["Meta Data"]
-        // const info = +meta["1. Information"]
-        // const stockSymbol = +meta["2. Symbol"]
-        // const lastRefresh = +meta["3. Last Refreshed"]
-        // const timeZone = +meta["4. Time Zone"]
-
-        const days = data["Weekly Time Series"]
-        return Object.keys(days)
-            .map((date) => {
-                const open = +days[date]["1. open"]
-                const high = +days[date]["2. high"]
-                const low = +days[date]["3. low"]
-                const close = +days[date]["4. close"]
-
-                return { time: date, open, high, low, close }
-            })
-            .reverse()
+    const convertToCandle = useCallback((symbolDataArray) => {
+        return symbolDataArray.map(({ timeStamp, open, high, low, close, volume }) => {
+            return { time: timeStamp, open: Number(open), high: Number(high), low: Number(low), close: Number(close) }
+        })
     }, [])
 
-    //
+    const candleData = useMemo(() => {
+        return symbolData ? convertToCandle(symbolData.data) : null
+    }, [convertToCandle, symbolData])
 
     useEffect(() => {
+        if (!symbolData) return
         const chart = createChart(chartContainerRef.current, {
             width: chartContainerRef.current.offsetWidth,
             height: 400,
             backgroundColor: "red",
         })
+        // Demos: https://www.tradingview.com/lightweight-charts/
+
+        // Adjust the scroll position, so that the data fit's the window
+        chart.timeScale().fitContent()
 
         const candlestickSeries = chart.addCandlestickSeries()
-        candlestickSeries.setData(sampleData)
+
+        candlestickSeries.setData(candleData)
 
         setLoading(false)
 
         return () => chart.remove() // Cleanup
-    }, [sampleData])
+    }, [symbolData, candleData])
 
     return (
-        <div>
-            {loading && <p>Loading...</p>}
-            <div ref={chartContainerRef} style={{ width: "100%", height: "400px" }} />
-        </div>
+        <Box sx={{ width: "100%" }}>
+            <Paper sx={{ width: "100%", mb: 2 }}>{symbolData && <div ref={chartContainerRef} style={{ width: "100%", height: "400px" }} />}</Paper>
+        </Box>
     )
 }
 
 Chart.propTypes = {
-    symbol: PropTypes.string,
-    interval: PropTypes.string,
+    symbolData: symbolDataFormatterResType,
 }
 
-export default Chart
+export default memo(Chart)
 
 // import React, { useEffect, useRef, useState } from 'react';
 // import { createChart } from 'lightweight-charts';

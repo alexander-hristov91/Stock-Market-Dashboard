@@ -1,12 +1,14 @@
 import { CssBaseline } from "@mui/material"
 import { ThemeProvider } from "@mui/material/styles"
+import { LocalizationProvider } from "@mui/x-date-pickers"
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"
 import { useEffect, useState } from "react"
 import { useAuthState } from "react-firebase-hooks/auth"
 import { Provider } from "react-redux"
 import "./App.css"
 import { store } from "./app/store"
 import { auth } from "./config/firebase-config"
-import Routes from "./Routes"
+import Routes from "./Routes/Routes"
 import { getUserData } from "./services/users.service"
 import { AppContext } from "./state/app.context"
 import theme from "./theme"
@@ -41,8 +43,10 @@ function App() {
         <AppContext.Provider value={{ ...appState, setAppState }}>
             <Provider store={store}>
                 <ThemeProvider theme={theme}>
-                    <CssBaseline />
-                    <Routes />
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <CssBaseline />
+                        <Routes />
+                    </LocalizationProvider>
                 </ThemeProvider>
             </Provider>
         </AppContext.Provider>

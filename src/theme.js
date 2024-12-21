@@ -1,4 +1,4 @@
-import { Box, Container } from "@mui/material"
+import { Box, TableCell as MuiTableCell } from "@mui/material"
 import MuiCard from "@mui/material/Card"
 import { red } from "@mui/material/colors"
 import { createTheme, styled } from "@mui/material/styles"
@@ -27,26 +27,16 @@ export const ContainerBox = styled(Box)(({ theme }) => ({
     width: "100vw",
 }))
 
-export const PageContainer = styled(Container)(({ theme }) => ({
+export const PageContainer = styled(Box)(({ theme }) => ({
     display: "flex",
     flexDirection: "column",
     alignSelf: "center",
     alignItems: "center",
     position: "relative",
 
-    flexGrow: 1,
-    //overflow: "auto", // Ensures content inside doesn't overflow
-
-    padding: theme.spacing(4),
-    gap: theme.spacing(2),
-    margin: "auto",
-    boxShadow: "hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px",
-    [theme.breakpoints.up("sm")]: {
-        width: "450px",
-    },
-    ...theme.applyStyles("dark", {
-        boxShadow: "hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px",
-    }),
+    width: "100vw",
+    maxWidth: "100vw",
+    minWidth: "100vw",
 }))
 
 export const Card = styled(MuiCard)(({ theme }) => ({
@@ -64,6 +54,13 @@ export const Card = styled(MuiCard)(({ theme }) => ({
     ...theme.applyStyles("dark", {
         boxShadow: "hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px",
     }),
+}))
+
+export const TableCell = styled(MuiTableCell)(({ theme }) => ({
+    whiteSpace: "nowrap", // Prevent wrapping
+    overflow: "hidden", // Hide overflowing text
+    textOverflow: "ellipsis", // Add ellipsis for overflow
+    maxWidth: "200px",
 }))
 
 // Use it if you think it's ok
