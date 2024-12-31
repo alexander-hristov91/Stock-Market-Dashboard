@@ -1,5 +1,10 @@
 import dayjs from "dayjs"
 
+/**
+ * Used to decorate the array of multiple symbols data by adding a wrapping object
+ * and adding a metaData object that holds general information for all symbols
+ * Currently, it only adds the maxDate (the biggest date across all symbols) and minDate (the smallest date across all symbols)
+ */
 const getTotalMaxAndMinDates = (formattedResponse) => {
     return formattedResponse.reduce(
         (acc, res) => {
