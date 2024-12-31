@@ -1,65 +1,65 @@
 /* Header styles */
 header {
-  background-color: #0073e6;
-  color: white;
-  padding: 10px 20px; /* Намален padding */
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000; /* За да се уверите, че header-ът ще бъде върху останалото съдържание */
-  display: flex;
-  justify-content: space-between; /* Разпределя съдържанието на header-а */
-  align-items: center; /* Центрира съдържанието по височина */
+    background-color: #0073e6;
+    color: white;
+    padding: 10px 20px; /* Намален padding */
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000; /* За да се уверите, че header-ът ще бъде върху останалото съдържание */
+    display: flex;
+    justify-content: space-between; /* Разпределя съдържанието на header-а */
+    align-items: center; /* Центрира съдържанието по височина */
 }
 
 header h1 {
-  font-size: 1.5rem; /* Намален размер на текста за заглавието */
-  margin: 0; /* Премахване на margin */
+    font-size: 1.5rem; /* Намален размер на текста за заглавието */
+    margin: 0; /* Премахване на margin */
 }
 
 /* Навигация */
 header nav {
-  display: flex; /* Подреждаме линковете като линия */
-  align-items: center; /* Центрираме бутоните по вертикала */
+    display: flex; /* Подреждаме линковете като линия */
+    align-items: center; /* Центрираме бутоните по вертикала */
 }
 
 header nav a {
-  color: white;
-  margin: 0 10px;
-  text-decoration: none;
+    color: white;
+    margin: 0 10px;
+    text-decoration: none;
 }
 
 header nav a:hover {
-  text-decoration: underline;
+    text-decoration: underline;
 }
 
 button {
-  padding: 0.5rem 1rem;
-  background-color: #0073e6;
-  color: rgb(198, 14, 14);
-  border: none;
-  cursor: pointer;
-  margin-left: 10px; /* Разстояние между бутоните */
+    padding: 0.5rem 1rem;
+    background-color: #0073e6;
+    color: rgb(198, 14, 14);
+    border: none;
+    cursor: pointer;
+    margin-left: 10px; /* Разстояние между бутоните */
 }
 
 button:hover {
-  background-color: #005bb5;
+    background-color: #005bb5;
 }
 
 /* Footer */
 footer {
-  text-align: center;
-  padding: 1rem;
-  background-color: #0073e6;
-  color: white;
-  position: fixed;
-  width: 100%;
-  bottom: 0;
+    text-align: center;
+    padding: 1rem;
+    background-color: #0073e6;
+    color: white;
+    position: fixed;
+    width: 100%;
+    bottom: 0;
 }
 
 /* Home page */
 .home-container {
-  text-align: center;
-  padding-top: 70px; /* Добавен padding отгоре, за да се избегне скриването на съдържанието от header-а */
+    text-align: center;
+    padding-top: 70px; /* Добавен padding отгоре, за да се избегне скриването на съдържанието от header-а */
 }

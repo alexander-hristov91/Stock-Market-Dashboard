@@ -14,7 +14,7 @@ import { rowType } from "./TableTypes"
  * @param {number} props.numberOfCols - The number of columns in the table, used to render placeholder rows.
  * @param {boolean} props.loading - Indicates if the table is in a loading state, rendering loader rows if true.
  * @param {Function} props.handleRowSelect - Callback function triggered when a row is clicked, receiving the event and row ID.
- * @param {string|number|null} props.selected - The ID of the currently selected row, used to apply selection styles.
+ * @param {string|number|null} props.selected - Array of IDs of the selected rows, used to apply selection styles.
  * @param {Array<Object>} props.visibleRows - The array of visible rows to display, where each row contains `id` and `cols`.
  * @param {number} props.emptyRows - The number of empty rows to display at the bottom of the table for consistent layout.
  *
@@ -26,7 +26,7 @@ const EnhancedTableBody = ({ numberOfCols, loading, handleRowSelect, selected, v
             <LoaderRow numberOfCols={numberOfCols} active={loading} />
             {visibleRows.length > 0 &&
                 visibleRows.map((row) => {
-                    const isItemSelected = selected === row.id
+                    const isItemSelected = selected.includes(row.id)
                     return (
                         <TableRow
                             hover
@@ -63,7 +63,7 @@ EnhancedTableBody.propTypes = {
     numberOfCols: PropTypes.number,
     loading: PropTypes.bool.isRequired,
     handleRowSelect: PropTypes.func,
-    selected: PropTypes.string,
+    selected: PropTypes.arrayOf(PropTypes.string),
     visibleRows: rowType.isRequired,
     emptyRows: PropTypes.number,
 }

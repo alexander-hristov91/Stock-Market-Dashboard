@@ -8,47 +8,59 @@ import NotFound from "./NotFound"
 import ProtectedRoute from "./ProtectedRoute"
 
 const Routes = () => {
-    const router = createBrowserRouter([
+    const router = createBrowserRouter(
+        [
+            {
+                path: "/",
+                element: <Container />,
+                errorElement: <div>Oops! There was an error.</div>,
+                children: [
+                    {
+                        index: true,
+                        element: <Login />, // welcome page? only if we have time
+                    },
+                    {
+                        path: "login",
+                        element: <Login />,
+                    },
+                    {
+                        path: "register",
+                        element: <Register />,
+                    },
+                    {
+                        path: "home",
+                        element: (
+                            <ProtectedRoute>
+                                <Home />
+                            </ProtectedRoute>
+                        ),
+                    },
+                    {
+                        path: "mystocks",
+                        element: (
+                            <ProtectedRoute>
+                                <MyStocks />
+                            </ProtectedRoute>
+                        ),
+                    },
+                    {
+                        path: "*",
+                        element: <NotFound />,
+                    },
+                ],
+            },
+        ],
         {
-            path: "/",
-            element: <Container />,
-            errorElement: <div>Oops! There was an error.</div>,
-            children: [
-                {
-                    index: true,
-                    element: <Login />, // welcome page? only if we have time
-                },
-                {
-                    path: "login",
-                    element: <Login />,
-                },
-                {
-                    path: "register",
-                    element: <Register />,
-                },
-                {
-                    path: "home",
-                    element: (
-                        <ProtectedRoute>
-                            <Home />
-                        </ProtectedRoute>
-                    ),
-                },
-                {
-                    path: "mystocks",
-                    element: (
-                        <ProtectedRoute>
-                            <MyStocks />
-                        </ProtectedRoute>
-                    ),
-                },
-                {
-                    path: "*",
-                    element: <NotFound />,
-                },
-            ],
+            // To remove the warning messages in the console
+            future: {
+                v7_relativeSplatPath: true, // Enables relative paths in nested routes
+                v7_fetcherPersist: true, // Retains fetcher state during navigation
+                v7_normalizeFormMethod: true, // Normalizes form methods (e.g., POST or GET)
+                v7_partialHydration: true, // Supports partial hydration for server-side rendering
+                v7_skipActionErrorRevalidation: true, // Prevents revalidation when action errors occur
+            },
         },
-    ])
+    )
 
     return (
         <RouterProvider

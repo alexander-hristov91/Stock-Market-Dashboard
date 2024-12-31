@@ -10,3 +10,8 @@ export const TIME_SERIES = {
     TIME_SERIES_60_M: "Time Series (60min)",
 }
 export const DATE_FORMAT = "DD-MM-YYYY"
+
+export const ERROR_TYPE = {
+    CRITICAL: "critical",
+    PARTIAL: "partial",
+}

@@ -1,5 +1,7 @@
 import { Outlet } from "react-router-dom"
+import AppModal from "../../components/AppModal/AppModal"
 import Header from "../../components/Header/Header"
+import SnackbarModal from "../../components/SnackbarModal/SnackbarModal"
 import { ContainerBox, PageContainer } from "../../theme"
 
 /**
@@ -8,6 +10,8 @@ import { ContainerBox, PageContainer } from "../../theme"
 function Container() {
     return (
         <ContainerBox>
+            <AppModal />
+            <SnackbarModal />
             <Header />
             <PageContainer>
                 <Outlet />

@@ -1,126 +1,190 @@
-import { Box, Paper } from "@mui/material"
+import { Box, Paper, useColorScheme } from "@mui/material"
 import { createChart } from "lightweight-charts"
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import PropTypes from "prop-types"
+import { memo, useEffect, useMemo, useRef, useState } from "react"
+import filterByTimeStamp from "../../utils/filterByTimeStamp"
 import { symbolDataFormatterResType } from "../../utils/symbolDataFormatter"
+import ChartHeader from "./ChartHeader"
+import * as options from "./options"
+import * as series from "./series"
+import { addToolTip, moveToolTip } from "./toolTip"
 
 /** NOT FINISHED */
-const Chart = ({ symbolData }) => {
+const Chart = ({ symbolsDetails, loading, fromDate, toDate }) => {
     const chartContainerRef = useRef(null)
-    const [loading, setLoading] = useState(true)
+    const chartRef = useRef(null)
+    const toolTip = useRef(null)
     const [error, setError] = useState(null)
 
-    const convertToCandle = useCallback((symbolDataArray) => {
-        return symbolDataArray.map(({ timeStamp, open, high, low, close, volume }) => {
-            return { time: timeStamp, open: Number(open), high: Number(high), low: Number(low), close: Number(close) }
-        })
-    }, [])
+    const [savedFormatted, setSavedFormatted] = useState({})
+    const [savedFiltered, setSavedFiltered] = useState({})
 
-    const candleData = useMemo(() => {
-        return symbolData ? convertToCandle(symbolData.data) : null
-    }, [convertToCandle, symbolData])
+    const { mode: theme } = useColorScheme()
+
+    const seriesFormatted = useMemo(() => {
+        return symbolsDetails.map((symbolData) => {
+            const key = symbolData.metaData.symbol + symbolData.metaData.lastRefreshed
+
+            const saved = savedFormatted[key]
+            if (saved) return saved.formatted
+
+            const formatted = series.formatter(symbolData)
+
+            setSavedFormatted((prev) => {
+                const toBeSaved = {}
+                toBeSaved[key] = {
+                    lastRefreshed: symbolData.metaData.lastRefreshed,
+                    formatted: formatted,
+                }
+                return { ...prev, ...toBeSaved }
+            })
+
+            return formatted
+        })
+    }, [symbolsDetails, savedFormatted])
+
+    const seriesData = useMemo(() => {
+        if (seriesFormatted.length === 0) return []
+        if (!fromDate || !toDate) return seriesFormatted
+        return seriesFormatted.map((data) => {
+            // Here fromDate and toDate are the dates from date pickers - based on user choice
+            // Every time the symbols change fromDate and toDate get the minimum and maximum date across all selected symbols
+            // Those things mean that the key below is different almost every time
+            // This means that the saved results that will be reused is quite low
+            // and the total saved results will be a lot
+            // It will look like a memory leak - is this OK ???
+
+            // The symbol prop is always the same
+            const key = data[0].symbol + fromDate + toDate
+            const saved = savedFiltered[key]
+
+            if (saved) return saved.filtered
+
+            const filtered = filterByTimeStamp(data, fromDate, toDate)
+
+            setSavedFiltered((prev) => {
+                const toBeSaved = {}
+                toBeSaved[key] = { fromDate, toDate, filtered }
+                return { ...prev, ...toBeSaved }
+            })
+
+            return filtered
+        })
+    }, [seriesFormatted, fromDate, toDate, savedFiltered])
 
     useEffect(() => {
-        if (!symbolData) return
-        const chart = createChart(chartContainerRef.current, {
-            width: chartContainerRef.current.offsetWidth,
-            height: 400,
-            backgroundColor: "red",
-        })
+        //scrollToTop()
+    }, [symbolsDetails])
+
+    useEffect(() => {
+        // On initial render, create the table, without data and append the toolTip
+        if (chartContainerRef.current && !chartRef.current) {
+            const chart = createChart(chartContainerRef.current, {
+                width: chartContainerRef.current.offsetWidth,
+                height: 100,
+            })
+
+            // Adding a window resize event handler to resize the chart when the window size changes.
+            window.addEventListener("resize", () => {
+                chart.resize(chartContainerRef.current.offsetWidth, 400)
+                // Adjust the scroll position, so that the data fit's the window
+                chart.timeScale().fitContent()
+            })
+
+            chartRef.current = chart
+        }
+    }, [])
+
+    useEffect(() => {
+        // const chart = createChart()
+        // chart.applyOptions({
+        //     autoSize: true,
+        // })
+
+        if (chartRef.current && theme) {
+            chartRef.current.applyOptions(options.applyTheme(theme))
+
+            // Setting the border color for the vertical axis
+            // chartRef.current.priceScale("right").applyOptions({
+            //     borderColor: "red",
+            // })
+
+            // Apply the custom priceFormatter to the chart
+            chartRef.current.applyOptions(options.priceFormatter("USD"))
+
+            // Customizing the Crosshair
+            chartRef.current.applyOptions(options.crosshair)
+        }
+    }, [theme])
+
+    useEffect(() => {
+        if (!seriesData.length > 0 && !chartRef.current) return
+
+        if (seriesData.length === 0 && chartRef.current && !loading) {
+            chartRef.current.applyOptions(options.noData)
+            return
+        }
+
+        if (seriesData.length === 0 && chartRef.current && loading) {
+            chartRef.current.applyOptions(options.loading)
+            return
+        }
+
+        chartRef.current.applyOptions({ watermark: { visible: false } })
+
         // Demos: https://www.tradingview.com/lightweight-charts/
+        ///////////////////////////////////////
+        // const chart = createChart(chartContainerRef.current)
+        // const test = chart.addLineSeries()
+        ///////////////////////////////////////
+
+        const seriesRefs = []
+        const seriesMap = new Map()
+        if (seriesData.length === 1) {
+            const candlestickSeries = chartRef.current.addCandlestickSeries()
+            candlestickSeries.setData(seriesData[0])
+            seriesRefs.push({ mapIndex: 0, series: candlestickSeries })
+        } else {
+            seriesData.forEach((symbol, index) => {
+                const colors = ["#2962FF", "rgb(225, 87, 90)", "rgb(242, 142, 44)"]
+
+                const areaSeries = chartRef.current.addAreaSeries({ ...series.areaSeries, lineColor: colors[index] })
+                areaSeries.setData(symbol)
+
+                addToolTip(chartContainerRef.current, toolTip.current)
+
+                seriesRefs.push({ mapIndex: index, series: areaSeries })
+                seriesMap.set(index, { symbol: symbolsDetails[index].metaData.symbol })
+            })
+            moveToolTip(chartContainerRef.current, toolTip.current, chartRef.current, seriesRefs, seriesMap)
+        }
 
         // Adjust the scroll position, so that the data fit's the window
-        chart.timeScale().fitContent()
+        chartRef.current.timeScale().fitContent()
 
-        const candlestickSeries = chart.addCandlestickSeries()
-
-        candlestickSeries.setData(candleData)
-
-        setLoading(false)
-
-        return () => chart.remove() // Cleanup
-    }, [symbolData, candleData])
+        return () => {
+            seriesRefs.forEach((seriesRef) => {
+                chartRef.current.removeSeries(seriesRef.series)
+            })
+        }
+    }, [seriesData, loading, symbolsDetails])
 
     return (
         <Box sx={{ width: "100%" }}>
-            <Paper sx={{ width: "100%", mb: 2 }}>{symbolData && <div ref={chartContainerRef} style={{ width: "100%", height: "400px" }} />}</Paper>
+            <ChartHeader symbolsDetails={symbolsDetails} />
+            <Paper sx={{ width: "100%", mb: 2, position: "relative" }}>
+                <div ref={chartContainerRef} style={{ width: "100%", height: "fit-content" }} />
+                <div ref={toolTip} />
+            </Paper>
         </Box>
     )
 }
 
 Chart.propTypes = {
-    symbolData: symbolDataFormatterResType,
+    symbolsDetails: PropTypes.arrayOf(symbolDataFormatterResType),
+    loading: PropTypes.bool,
+    fromDate: PropTypes.string,
+    toDate: PropTypes.string,
 }
 
 export default memo(Chart)
-
-// import React, { useEffect, useRef, useState } from 'react';
-// import { createChart } from 'lightweight-charts';
-// import axios from 'axios';
-
-// const Chart = ({ symbol = 'AAPL', interval = '5min' }) => {
-//   const chartContainerRef = useRef(null);
-//   const [loading, setLoading] = useState(true);
-//   const [error, setError] = useState(null);
-
-//   const sampleData = [
-//     { time: 1697596800, open: 207.5, high: 208.5, low: 206.8, close: 207.8 },
-//     { time: 1697600400, open: 207.8, high: 208.9, low: 207.2, close: 208.6 },
-//     { time: 1697604000, open: 208.6, high: 209.4, low: 208.0, close: 209.0 },
-//     { time: 1697607600, open: 209.0, high: 209.5, low: 208.2, close: 208.7 },
-//   ];
-
-// //   useEffect(() => {
-// //     const fetchStockData = async () => {
-// //       const apiKey = 'QUA57E5K3LDUXO1A';
-// //       const url = `https://www.alphavantage.co/query?function=TIME_SERIES_INTRADAY&symbol=AAPL&interval=5min&apikey=${apiKey}`;
-
-// //       try {
-// //         const response = await axios.get(url);
-// //         const rawData = response.data['Time Series (5min)'];
-
-// //         if (!rawData) {
-// //           setError('No data found for the specified stock.');
-// //           return;
-// //         }
-
-// //         // Transform data into the format required by Lightweight Charts
-// //         const transformedData = Object.entries(rawData).map(([time, values]) => ({
-// //           time: Math.floor(new Date(time).getTime() / 1000),
-// //     open: parseFloat(values['1. open']),
-// //     high: parseFloat(values['2. high']),
-// //     low: parseFloat(values['3. low']),
-// //     close: parseFloat(values['4. close']),
-// //         })).reverse(); // Reverse to ensure chronological order
-
-// //         // Create the chart
-// //         const chart = createChart(chartContainerRef.current, {
-// //           width: chartContainerRef.current.offsetWidth,
-// //           height: 400,
-// //         });
-
-// //         const candlestickSeries = chart.addCandlestickSeries();
-// //         candlestickSeries.setData(transformedData);
-
-// //         setLoading(false);
-
-// //         return () => chart.remove(); // Cleanup
-// //       } catch (err) {
-// //         console.error(err);
-// //         setError('Failed to fetch stock data. Please try again later.');
-// //         setLoading(false);
-// //       }
-// //     };
-
-// //     fetchStockData();
-// //   }, [symbol, interval]);
-
-// //   return (
-// //     <div>
-// //       {loading && <p>Loading...</p>}
-// //       {error && <p style={{ color: 'red' }}>{error}</p>}
-// //       <div ref={chartContainerRef} style={{ width: '100%', height: '400px' }} />
-// //     </div>
-// //   );
-// // };
-
-// export default Chart;

@@ -24,7 +24,7 @@ const Header = () => {
     }, [setMode, mode])
 
     return (
-        <AppBar position="sticky">
+        <AppBar position="sticky" sx={{ display: "flex", flexDirection: "row", width: "100vw", maxWidth: "100vw", minWidth: "100vw" }}>
             <h1>Stock Market Dashboard</h1>
             <nav>
                 <NavLink to="/home">Home</NavLink>

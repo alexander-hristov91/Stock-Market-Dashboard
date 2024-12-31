@@ -2,7 +2,7 @@ import Box from "@mui/material/Box"
 import Paper from "@mui/material/Paper"
 import Table from "@mui/material/Table"
 import TableContainer from "@mui/material/TableContainer"
-import { memo, useCallback, useMemo, useState } from "react"
+import { memo, useCallback, useEffect, useMemo, useState } from "react"
 import { getComparator } from "../../utils/comparator"
 import EnhancedTableBody from "./EnhancedTableBody"
 import EnhancedTableHead from "./EnhancedTableHead"
@@ -55,7 +55,7 @@ const EnhancedTable = ({
     headCells,
     rows,
     onRowSelect,
-    defaultSortColumn = "matchScore",
+    defaultSortColumn = "symbol",
     defaultOrder = "desc",
     defaultRowsPerPage = 5,
     allResults = false,
@@ -64,7 +64,7 @@ const EnhancedTable = ({
 }) => {
     const [order, setOrder] = useState(defaultOrder)
     const [orderBy, setOrderBy] = useState(defaultSortColumn)
-    const [selected, setSelected] = useState(null)
+    const [selected, setSelected] = useState([])
     const [page, setPage] = useState(0)
 
     const rowsPerPageDefVal = useMemo(() => {
@@ -83,15 +83,16 @@ const EnhancedTable = ({
         [order, orderBy],
     )
 
-    const handleRowSelect = useCallback(
-        (event, id) => {
-            onRowSelect(id)
-            setSelected((prev) => {
-                return id === prev ? null : id
-            })
-        },
-        [onRowSelect],
-    )
+    const handleRowSelect = useCallback((event, id) => {
+        setSelected((prev) => {
+            const hasIndex = prev.includes(id)
+            return !hasIndex ? [...prev, id] : prev.filter((inId) => inId !== id)
+        })
+    }, [])
+
+    useEffect(() => {
+        onRowSelect(selected)
+    }, [onRowSelect, selected])
 
     const handleChangePage = useCallback((event, newPage) => {
         setPage(newPage)
@@ -128,7 +129,7 @@ const EnhancedTable = ({
         <Box sx={{ width: "100%" }}>
             <Paper sx={{ width: "100%", mb: 2 }}>
                 <TableContainer>
-                    <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
+                    <Table>
                         <EnhancedTableHead headCells={headCells} order={order} orderBy={orderBy} onRequestSort={handleRequestSort} />
                         <EnhancedTableBody
                             numberOfCols={headCells.length}

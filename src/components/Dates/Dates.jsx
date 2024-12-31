@@ -47,7 +47,9 @@ const Dates = ({ min, max, onDatesChange }) => {
     }, [min, max])
 
     useEffect(() => {
-        onDatesChange(fromDate, toDate)
+        const formattedFromDate = fromDate ? fromDate.format("YYYY-MM-DD") : null
+        const formattedToDate = toDate ? toDate.format("YYYY-MM-DD") : null
+        onDatesChange(formattedFromDate, formattedToDate)
     }, [onDatesChange, fromDate, toDate])
 
     // TODO: Make the DatePicker in to a reusable component
