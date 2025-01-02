@@ -2,7 +2,7 @@ import Box from "@mui/material/Box"
 import Paper from "@mui/material/Paper"
 import Table from "@mui/material/Table"
 import TableContainer from "@mui/material/TableContainer"
-import { memo, useCallback, useEffect, useMemo, useState } from "react"
+import { memo, useCallback, useMemo, useState } from "react"
 import { getComparator } from "../../utils/comparator"
 import EnhancedTableBody from "./EnhancedTableBody"
 import EnhancedTableHead from "./EnhancedTableHead"
@@ -17,6 +17,7 @@ import { EnhancedTableType } from "./TableTypes"
  *
  * @param {Object[]} headCells - Array of objects defining the table headers. Each object should have `id`, `label`, and optional align property - example homeTableFormatter
  * @param {Object[]} rows - Array of objects representing the table data. Each can have an optional CellComponent - example homeTableFormatter
+ * @param {string[]} [selected] - Array of selected strings. Each string is a symbol
  * @param {function} onRowSelect - Callback function triggered when a row is selected. Receives the row ID as an argument.
  * @param {string} [defaultSortColumn="matchScore"] - The default column to sort by.
  * @param {string} [defaultOrder="desc"] - The default sort order, either "asc" or "desc".
@@ -55,6 +56,7 @@ const EnhancedTable = ({
     headCells,
     rows,
     onRowSelect,
+    selected = [],
     defaultSortColumn = "symbol",
     defaultOrder = "desc",
     defaultRowsPerPage = 5,
@@ -64,7 +66,6 @@ const EnhancedTable = ({
 }) => {
     const [order, setOrder] = useState(defaultOrder)
     const [orderBy, setOrderBy] = useState(defaultSortColumn)
-    const [selected, setSelected] = useState([])
     const [page, setPage] = useState(0)
 
     const rowsPerPageDefVal = useMemo(() => {
@@ -83,16 +84,7 @@ const EnhancedTable = ({
         [order, orderBy],
     )
 
-    const handleRowSelect = useCallback((event, id) => {
-        setSelected((prev) => {
-            const hasIndex = prev.includes(id)
-            return !hasIndex ? [...prev, id] : prev.filter((inId) => inId !== id)
-        })
-    }, [])
-
-    useEffect(() => {
-        onRowSelect(selected)
-    }, [onRowSelect, selected])
+    const handleRowSelect = useCallback((event, id) => onRowSelect(id), [onRowSelect])
 
     const handleChangePage = useCallback((event, newPage) => {
         setPage(newPage)

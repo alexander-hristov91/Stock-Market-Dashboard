@@ -15,3 +15,11 @@ export const ERROR_TYPE = {
     CRITICAL: "critical",
     PARTIAL: "partial",
 }
+
+export const CURRENCY = "USD"
+
+export const DECIMAL_PRECISION = 5
+
+export const SEARCH_DELAY = 1000
+
+export const ROW_SELECT_DELAY = 0

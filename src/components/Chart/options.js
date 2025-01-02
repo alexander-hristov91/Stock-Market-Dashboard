@@ -13,15 +13,27 @@ export const noData = {
 }
 
 export const loading = {
-    height: 400,
     watermark: {
         visible: true,
         fontSize: 24,
         horzAlign: "center",
         vertAlign: "center",
-        color: "rgba(171, 71, 188, 0.5)",
+        color: "rgba(171, 71, 188, 0.9)",
         text: "Loading...",
+        backgroundColor: "transparent",
     },
+}
+
+export const smallChart = {
+    height: 100,
+}
+
+export const midChart = {
+    height: 400,
+}
+
+export const largeChart = {
+    height: 500,
 }
 
 export const crosshair = {

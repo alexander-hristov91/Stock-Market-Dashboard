@@ -99,7 +99,7 @@ export const dataSlice = createAppSlice({
 
                     const { data, errors } = await getTimeSeriesMonthly(selectedSymbols)
                     // Simulate network delay, remove in production
-                    //await new Promise((resolve) => setTimeout(resolve, 1000))
+                    await new Promise((resolve) => setTimeout(resolve, 1000))
 
                     // Even if data is [] it will not break
                     const formattedResponse = data.map((res) => symbolDataFormatter(res, TIME_SERIES.TIME_SERIES_MONTHLY))

@@ -36,6 +36,7 @@ export const EnhancedTableType = {
     //headCells: PropTypes.oneOf([headType, null]).isRequired, // Failed prop type: The prop `headCells` is marked as required in `EnhancedTable`, but its value is `null`.
     headCells: headType,
     rows: rowType,
+    selected: PropTypes.arrayOf(PropTypes.string),
     onRowSelect: PropTypes.func.isRequired,
     skeleton: skeletonShape,
     defaultSortColumn: PropTypes.string,

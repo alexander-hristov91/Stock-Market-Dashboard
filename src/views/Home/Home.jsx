@@ -1,5 +1,6 @@
 import { Box } from "@mui/material"
-import React, { useCallback, useMemo, useState } from "react"
+import React, { useCallback, useEffect, useMemo, useState } from "react"
+import { ROW_SELECT_DELAY, SEARCH_DELAY } from "../../app/constants"
 import ButtonControl from "../../components/ButtonControls/ButtonControl"
 import ButtonControls from "../../components/ButtonControls/ButtonControls"
 import Chart from "../../components/Chart/Chart"
@@ -9,6 +10,7 @@ import Dates from "../../components/Dates/Dates"
 import Search from "../../components/Search/Search"
 import useGetSymbolsData from "../../shared/useGetSymbolsData"
 import useSearchSymbols from "../../shared/useSearchSymbols"
+import scrollToTop from "../../utils/scrollToTop"
 import useTimeout from "../../utils/useTimeout"
 
 /*
@@ -50,9 +52,16 @@ const Home = () => {
         setToDate(to)
     }, [])
 
-    const handleRowSelect = useTimeout((selectedRows) => {
-        setSelectedSymbols(selectedRows)
-    }, 1000)
+    useEffect(() => {
+        scrollToTop()
+    }, [loadingSymbolsDetails])
+
+    const handleRowSelect = useTimeout((selectedSymbol) => {
+        setSelectedSymbols((prev) => {
+            const hasIndex = prev.includes(selectedSymbol)
+            return !hasIndex ? [...prev, selectedSymbol] : prev.filter((inId) => inId !== selectedSymbol)
+        })
+    }, ROW_SELECT_DELAY)
 
     const handleSearchEvent = (event) => {
         setSearchInput(event.target.value)
@@ -67,20 +76,21 @@ const Home = () => {
         <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", width: "90vw", gap: "1rem", marginTop: "1rem" }}>
             <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "1rem" }}>
                 <Dates
-                    max={symbolsDetails ? symbolsDetails.metaData.maxDate : null}
-                    min={symbolsDetails ? symbolsDetails.metaData.minDate : null}
+                    max={symbolsDetails.metaData ? symbolsDetails.metaData.maxDate : null}
+                    min={symbolsDetails.metaData ? symbolsDetails.metaData.minDate : null}
                     onDatesChange={handleDateChange}
                 />
                 <ButtonControls selectedSymbols={selectedSymbols} />
                 <ButtonControl text="Details" disabled={!symbolsDetails || symbolsDetails.length !== 1} onClick={handleGoToDetails} />
             </Box>
-            <Chart symbolsDetails={symbolsDetails ? symbolsDetails.data : []} loading={loadingSymbolsDetails} fromDate={fromDate} toDate={toDate} />
-            <Search label="Search stocks" onChange={handleSearchEvent} delay={500} />
+            <Chart symbolsDetails={symbolsDetails ? symbolsDetails.data : []} loading={loadingSymbolsDetails} fromDate={fromDate} toDate={toDate} onSymbolClick={handleRowSelect} />
+            <Search label="Search stocks" onChange={handleSearchEvent} delay={SEARCH_DELAY} />
             <EnhancedTable
                 headCells={headCells}
                 rows={rows}
+                selected={selectedSymbols}
                 onRowSelect={handleRowSelect}
-                loading={loadingSymbols}
+                loading={loadingSymbols || loadingSymbolsDetails}
                 skeleton={{ cols: 9, rows: 5 }}
                 defaultSortColumn="matchScore"
             />

@@ -1,92 +1,64 @@
 import { Box, Paper, useColorScheme } from "@mui/material"
 import { createChart } from "lightweight-charts"
 import PropTypes from "prop-types"
-import { memo, useEffect, useMemo, useRef, useState } from "react"
+import { memo, useCallback, useEffect, useRef, useState } from "react"
+import { CURRENCY } from "../../app/constants"
 import filterByTimeStamp from "../../utils/filterByTimeStamp"
 import { symbolDataFormatterResType } from "../../utils/symbolDataFormatter"
 import ChartHeader from "./ChartHeader"
+import { formatter } from "./formatter"
+import { addLegend, addLegendContainer, removeOldLegend, updateLegend } from "./legend"
 import * as options from "./options"
 import * as series from "./series"
-import { addToolTip, moveToolTip } from "./toolTip"
+import { addToolTip, moveToolTip, removeOldToolTips } from "./toolTip"
+import useFilteredSeries from "./useFilteredSeries"
+import useFormattedSeries from "./useFormattedSeries"
 
-/** NOT FINISHED */
-const Chart = ({ symbolsDetails, loading, fromDate, toDate }) => {
+/** NOT FINISHED
+ *
+ * I have to add :
+ * error handling
+ * no data case
+ * optimize the workflow to reduce rerenders
+ * check everything to see if it's optimized enough
+ * document the code
+ * add testing
+ * Demos: https://www.tradingview.com/lightweight-charts/
+ *
+ */
+const Chart = ({ symbolsDetails, loading, fromDate, toDate, onSymbolClick }) => {
     const chartContainerRef = useRef(null)
     const chartRef = useRef(null)
-    const toolTip = useRef(null)
-    const [error, setError] = useState(null)
-
-    const [savedFormatted, setSavedFormatted] = useState({})
-    const [savedFiltered, setSavedFiltered] = useState({})
-
+    const toolTipRefs = useRef([])
+    const legendContainerRef = useRef(null)
+    const legendRefs = useRef([])
     const { mode: theme } = useColorScheme()
+    const [chartSize, setChartSize] = useState("mid")
 
-    const seriesFormatted = useMemo(() => {
-        return symbolsDetails.map((symbolData) => {
-            const key = symbolData.metaData.symbol + symbolData.metaData.lastRefreshed
+    const seriesFormatted = useFormattedSeries(symbolsDetails, formatter)
 
-            const saved = savedFormatted[key]
-            if (saved) return saved.formatted
+    const seriesData = useFilteredSeries(seriesFormatted, fromDate, toDate, filterByTimeStamp)
 
-            const formatted = series.formatter(symbolData)
-
-            setSavedFormatted((prev) => {
-                const toBeSaved = {}
-                toBeSaved[key] = {
-                    lastRefreshed: symbolData.metaData.lastRefreshed,
-                    formatted: formatted,
-                }
-                return { ...prev, ...toBeSaved }
-            })
-
-            return formatted
-        })
-    }, [symbolsDetails, savedFormatted])
-
-    const seriesData = useMemo(() => {
-        if (seriesFormatted.length === 0) return []
-        if (!fromDate || !toDate) return seriesFormatted
-        return seriesFormatted.map((data) => {
-            // Here fromDate and toDate are the dates from date pickers - based on user choice
-            // Every time the symbols change fromDate and toDate get the minimum and maximum date across all selected symbols
-            // Those things mean that the key below is different almost every time
-            // This means that the saved results that will be reused is quite low
-            // and the total saved results will be a lot
-            // It will look like a memory leak - is this OK ???
-
-            // The symbol prop is always the same
-            const key = data[0].symbol + fromDate + toDate
-            const saved = savedFiltered[key]
-
-            if (saved) return saved.filtered
-
-            const filtered = filterByTimeStamp(data, fromDate, toDate)
-
-            setSavedFiltered((prev) => {
-                const toBeSaved = {}
-                toBeSaved[key] = { fromDate, toDate, filtered }
-                return { ...prev, ...toBeSaved }
-            })
-
-            return filtered
-        })
-    }, [seriesFormatted, fromDate, toDate, savedFiltered])
-
+    // Create the chart and apply settings
     useEffect(() => {
-        //scrollToTop()
-    }, [symbolsDetails])
-
-    useEffect(() => {
-        // On initial render, create the table, without data and append the toolTip
+        // On initial render, create the table, without data
         if (chartContainerRef.current && !chartRef.current) {
             const chart = createChart(chartContainerRef.current, {
                 width: chartContainerRef.current.offsetWidth,
                 height: 100,
             })
 
+            // Apply the custom priceFormatter to the chart
+            chart.applyOptions(options.priceFormatter(CURRENCY))
+
+            // Customizing the Crosshair
+            chart.applyOptions(options.crosshair)
+
+            legendContainerRef.current = addLegendContainer(chartContainerRef.current)
+
             // Adding a window resize event handler to resize the chart when the window size changes.
             window.addEventListener("resize", () => {
-                chart.resize(chartContainerRef.current.offsetWidth, 400)
+                chart.resize(chartContainerRef.current.offsetWidth, chartContainerRef.current.offsetHeight)
                 // Adjust the scroll position, so that the data fit's the window
                 chart.timeScale().fitContent()
             })
@@ -96,67 +68,63 @@ const Chart = ({ symbolsDetails, loading, fromDate, toDate }) => {
     }, [])
 
     useEffect(() => {
-        // const chart = createChart()
-        // chart.applyOptions({
-        //     autoSize: true,
-        // })
-
         if (chartRef.current && theme) {
             chartRef.current.applyOptions(options.applyTheme(theme))
-
-            // Setting the border color for the vertical axis
-            // chartRef.current.priceScale("right").applyOptions({
-            //     borderColor: "red",
-            // })
-
-            // Apply the custom priceFormatter to the chart
-            chartRef.current.applyOptions(options.priceFormatter("USD"))
-
-            // Customizing the Crosshair
-            chartRef.current.applyOptions(options.crosshair)
         }
     }, [theme])
 
+    // Change the size of the chart small, mid, large
     useEffect(() => {
-        if (!seriesData.length > 0 && !chartRef.current) return
+        if (chartRef.current) {
+            chartRef.current.applyOptions(options[`${chartSize}Chart`])
+        }
+    }, [chartSize])
 
+    useEffect(() => {
+        if (seriesData.length === 0 && !chartRef.current) return
         if (seriesData.length === 0 && chartRef.current && !loading) {
             chartRef.current.applyOptions(options.noData)
             return
         }
 
-        if (seriesData.length === 0 && chartRef.current && loading) {
-            chartRef.current.applyOptions(options.loading)
-            return
-        }
-
+        // Hide the noData and loading watermarks
         chartRef.current.applyOptions({ watermark: { visible: false } })
 
-        // Demos: https://www.tradingview.com/lightweight-charts/
-        ///////////////////////////////////////
-        // const chart = createChart(chartContainerRef.current)
-        // const test = chart.addLineSeries()
-        ///////////////////////////////////////
-
         const seriesRefs = []
-        const seriesMap = new Map()
-        if (seriesData.length === 1) {
-            const candlestickSeries = chartRef.current.addCandlestickSeries()
-            candlestickSeries.setData(seriesData[0])
-            seriesRefs.push({ mapIndex: 0, series: candlestickSeries })
-        } else {
-            seriesData.forEach((symbol, index) => {
-                const colors = ["#2962FF", "rgb(225, 87, 90)", "rgb(242, 142, 44)"]
 
-                const areaSeries = chartRef.current.addAreaSeries({ ...series.areaSeries, lineColor: colors[index] })
+        // These steps are needed because we don't know which are the symbols in the new useEffect update
+        // We could cache such info, but the complexity would be too great
+        removeOldToolTips(toolTipRefs) // Remove the created elements, before we clear them from toolTipRefs
+
+        removeOldLegend(legendRefs) // Remove the created elements, before we clear them from legendRefs
+
+        // It works, but it's not needed for now
+        // const candlestickSeries = chartRef.current.addCandlestickSeries()
+        // candlestickSeries.setData(seriesData[0])
+        // seriesRefs.push({ seriesIndex: 0, series: candlestickSeries })
+        if (seriesData.length > 0) {
+            seriesData.forEach((symbol, index) => {
+                const symbolName = symbolsDetails[index].metaData.symbol
+
+                const currentColors = series[series.colors[index]]
+
+                const areaSeries = chartRef.current.addAreaSeries({ ...currentColors })
                 areaSeries.setData(symbol)
 
-                addToolTip(chartContainerRef.current, toolTip.current)
+                const toolTipRef = addToolTip(chartContainerRef.current, currentColors)
+                toolTipRefs.current.push({ name: symbolName, ref: toolTipRef })
 
-                seriesRefs.push({ mapIndex: index, series: areaSeries })
-                seriesMap.set(index, { symbol: symbolsDetails[index].metaData.symbol })
+                const legendRef = addLegend(legendContainerRef.current, symbolName, currentColors)
+                legendRefs.current.push({ name: symbolName, ref: legendRef })
+
+                // Can't add metData to the areaSeries because it's directly fed to the seriesAPI
+                // so we use this object to pass more data
+                seriesRefs.push({ seriesIndex: index, symbol: symbolName, currency: CURRENCY, colors: currentColors, series: areaSeries })
             })
-            moveToolTip(chartContainerRef.current, toolTip.current, chartRef.current, seriesRefs, seriesMap)
+            // After the series are filled with data and we have created the toolTips and legend rows for them
+            // we attach a subscribeCrosshairMove event listener, so we update them based on mouse position
+            moveToolTip(chartContainerRef.current, chartRef.current, seriesRefs, toolTipRefs.current)
+            updateLegend(chartContainerRef.current, chartRef.current, seriesRefs, legendRefs.current)
         }
 
         // Adjust the scroll position, so that the data fit's the window
@@ -164,17 +132,28 @@ const Chart = ({ symbolsDetails, loading, fromDate, toDate }) => {
 
         return () => {
             seriesRefs.forEach((seriesRef) => {
+                // On each new render, if we don't remove the old series, they will not disappear
                 chartRef.current.removeSeries(seriesRef.series)
             })
         }
     }, [seriesData, loading, symbolsDetails])
 
+    // It has to be at the bottom, so that is the last useEffect, thus controlling the loading
+    useEffect(() => {
+        if (chartRef.current && loading) {
+            chartRef.current.applyOptions({ ...options.loading, ...options[`${chartSize}Chart`] })
+        }
+    }, [loading, chartSize])
+
+    const handleChartSizeChange = useCallback((size) => {
+        setChartSize(size)
+    }, [])
+
     return (
         <Box sx={{ width: "100%" }}>
-            <ChartHeader symbolsDetails={symbolsDetails} />
+            <ChartHeader symbolsDetails={symbolsDetails} onChipClick={onSymbolClick} chartSize={chartSize} onChartSizeClick={handleChartSizeChange} />
             <Paper sx={{ width: "100%", mb: 2, position: "relative" }}>
                 <div ref={chartContainerRef} style={{ width: "100%", height: "fit-content" }} />
-                <div ref={toolTip} />
             </Paper>
         </Box>
     )
@@ -185,6 +164,7 @@ Chart.propTypes = {
     loading: PropTypes.bool,
     fromDate: PropTypes.string,
     toDate: PropTypes.string,
+    onSymbolClick: PropTypes.func,
 }
 
 export default memo(Chart)
