@@ -37,9 +37,9 @@ const ButtonControls = ({ selectedSymbols }) => {
     const handleFavoritesClick = async () => {
         if (loading) return // Prevent actions while loading
 
-        // if (!profileData || !profileData.favorites) {
-        //     return alert("Failed to retrieve favorites.");
-        // }
+        if (!profileData || !profileData.favorites) {
+            return alert("Failed to retrieve favorites.")
+        }
 
         const stockSymbol = selectedSymbols[0]
 
@@ -93,9 +93,17 @@ const ButtonControls = ({ selectedSymbols }) => {
         return <CircularProgress sx={{ display: "block", margin: "auto" }} />
     }
 
+    // Disable the button if more than one stock is selected
+    const isButtonDisabled = selectedSymbols.length > 1
+
     return (
         <Box sx={{ display: "flex", gap: "1rem" }}>
-            <ButtonControl text={isFavorite ? "Remove from Favorites" : "Add to Favorites"} errorText="Error adding/removing" onClick={handleFavoritesClick} />
+            <ButtonControl
+                text={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+                errorText="Error adding/removing"
+                onClick={handleFavoritesClick}
+                disabled={isButtonDisabled} // Disable button when multiple stocks are selected
+            />
         </Box>
     )
 }
