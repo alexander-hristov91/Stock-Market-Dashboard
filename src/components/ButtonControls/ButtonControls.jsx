@@ -6,17 +6,27 @@ import { selectGetSymbolsDataErrors } from "../../shared/dataSlice"
 import { AppContext } from "../../state/app.context"
 import ButtonControl from "./ButtonControl"
 import { getUserData, updateUserFavorites } from "../../services/users.service"
+import CircularProgress from "@mui/material/CircularProgress" // Import the CircularProgress for loading
 
 const ButtonControls = ({ selectedSymbols }) => {
     const { user, setAppState } = useContext(AppContext)
     const [profileData, setProfileData] = useState(null)
+    const [loading, setLoading] = useState(true) // State for loading
 
     useEffect(() => {
         if (user) {
             const fetchData = async () => {
+                setLoading(true) // Start loading
                 const data = await getUserData(user.uid)
                 const userData = data ? data[user.uid] : null
-                setProfileData(userData)
+
+                // Ensure favorites is always defined, default to empty array if not
+                setProfileData({
+                    ...userData,
+                    favorites: userData ? userData.favorites || [] : [],
+                })
+
+                setLoading(false) // Stop loading once data is fetched
             }
             fetchData()
         }
@@ -25,9 +35,11 @@ const ButtonControls = ({ selectedSymbols }) => {
     const errors = useAppSelector(selectGetSymbolsDataErrors)
 
     const handleFavoritesClick = async () => {
-        if (!profileData || !profileData.favorites) {
-            return alert("Failed to retrieve favorites.")
-        }
+        if (loading) return // Prevent actions while loading
+
+        // if (!profileData || !profileData.favorites) {
+        //     return alert("Failed to retrieve favorites.");
+        // }
 
         const stockSymbol = selectedSymbols[0]
 
@@ -75,6 +87,11 @@ const ButtonControls = ({ selectedSymbols }) => {
     // Dynamically set the button text based on whether the stock is a favorite or not
     const stockSymbol = selectedSymbols[0]
     const isFavorite = profileData && profileData.favorites && profileData.favorites.includes(stockSymbol)
+
+    // Show a loading spinner while data is being fetched
+    if (loading) {
+        return <CircularProgress sx={{ display: "block", margin: "auto" }} />
+    }
 
     return (
         <Box sx={{ display: "flex", gap: "1rem" }}>
