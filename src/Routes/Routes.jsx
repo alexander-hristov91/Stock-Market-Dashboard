@@ -4,6 +4,7 @@ import Container from "../views/Container/Container"
 import Home from "../views/Home/Home"
 import Login from "../views/Login/Login"
 import Register from "../views/Register/Register"
+import SymbolDetails from "../views/SymbolDetails/SymbolDetails"
 import NotFound from "./NotFound"
 import ProtectedRoute from "./ProtectedRoute"
 
@@ -17,7 +18,7 @@ const Routes = () => {
                 children: [
                     {
                         index: true,
-                        element: <Login />, // welcome page? only if we have time
+                        element: <Login />,
                     },
                     {
                         path: "login",
@@ -32,6 +33,14 @@ const Routes = () => {
                         element: (
                             <ProtectedRoute>
                                 <Home />
+                            </ProtectedRoute>
+                        ),
+                    },
+                    {
+                        path: "symbolDetails/:symbol",
+                        element: (
+                            <ProtectedRoute>
+                                <SymbolDetails />
                             </ProtectedRoute>
                         ),
                     },
