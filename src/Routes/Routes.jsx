@@ -6,6 +6,7 @@ import Login from "../views/Login/Login"
 import Register from "../views/Register/Register"
 import NotFound from "./NotFound"
 import ProtectedRoute from "./ProtectedRoute"
+import Profile from "../views/Profile/Profile"
 
 const Routes = () => {
     const router = createBrowserRouter(
@@ -40,6 +41,14 @@ const Routes = () => {
                         element: (
                             <ProtectedRoute>
                                 <MyStocks />
+                            </ProtectedRoute>
+                        ),
+                    },
+                    {
+                        path: "profile",
+                        element: (
+                            <ProtectedRoute>
+                                <Profile />
                             </ProtectedRoute>
                         ),
                     },

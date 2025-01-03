@@ -10,7 +10,6 @@ import { AppContext } from "../../state/app.context"
 const Header = () => {
     const { user, userData, setAppState } = useContext(AppContext)
     const { mode, setMode } = useColorScheme()
-
     const navigate = useNavigate()
 
     const logout = async () => {
@@ -24,7 +23,16 @@ const Header = () => {
     }, [setMode, mode])
 
     return (
-        <AppBar position="sticky" sx={{ display: "flex", flexDirection: "row", width: "100vw", maxWidth: "100vw", minWidth: "100vw" }}>
+        <AppBar
+            position="sticky"
+            sx={{
+                display: "flex",
+                flexDirection: "row",
+                width: "100vw",
+                maxWidth: "100vw",
+                minWidth: "100vw",
+            }}
+        >
             <h1>Stock Market Dashboard</h1>
             <nav>
                 <NavLink to="/home">Home</NavLink>
@@ -32,11 +40,10 @@ const Header = () => {
                 {user && (
                     <>
                         <NavLink to="/mystocks">MyStocks</NavLink>
+                        <br />
+                        <NavLink to="/profile">Profile</NavLink> {/* Add Profile button */}
                     </>
                 )}
-                {<NavLink to="/counter">Counter</NavLink>}
-                <br />
-                {<NavLink to="/quotes">Quotes</NavLink>}
                 <br />
                 {!user && <NavLink to="/login">Login</NavLink>}
                 <br />
@@ -47,7 +54,7 @@ const Header = () => {
                     {mode === "light" ? <NightsStayIcon htmlColor="white" /> : <LightModeIcon htmlColor="white" />}
                 </IconButton>
             </nav>
-            {userData && <p>Welcome, {userData.handle}</p>}
+            {userData && <p>Welcome, {userData.handle}</p>} {/* Display username */}
         </AppBar>
     )
 }

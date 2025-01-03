@@ -5,10 +5,12 @@ import { useAppSelector } from "../../app/hooks"
 import { selectGetSymbolsDataErrors } from "../../shared/dataSlice"
 import { AppContext } from "../../state/app.context"
 import ButtonControl from "./ButtonControl"
+import { updateUserFavorites } from "../../services/users.service"
 
 const ButtonControls = ({ selectedSymbols }) => {
     // User does not yet have favorites or wallet
-    const { user } = useContext(AppContext)
+    const { user, userData, setAppState } = useContext(AppContext)
+    console.log("userData:", user)
 
     const errors = useAppSelector(selectGetSymbolsDataErrors)
 
@@ -38,10 +40,33 @@ const ButtonControls = ({ selectedSymbols }) => {
         // Add/remove from wallet
         console.log("wallet")
     }
-    const handleFavoritesClick = () => {
-        // Add/remove from favorites
-        console.log("favorites")
+    const handleFavoritesClick = async () => {
+        // if (!user || !userData) {
+        //     return alert("You must be logged in!");
+        // }
+
+        // Update favorites locally and in the database
+        const updatedFavorites = user.favorites
+            ? [...user.favorites, selectedSymbols[0]] // Add the selected stock
+            : [selectedSymbols[0]]
+
+        try {
+            // Update Firebase
+            await updateUserFavorites(user.uid, updatedFavorites)
+
+            // Update local state
+            setAppState((prevState) => ({
+                ...prevState,
+                user: { ...prevState.user, favorites: updatedFavorites },
+            }))
+
+            alert(`${selectedSymbols[0]} added to favorites!`)
+        } catch (error) {
+            console.error(error)
+            alert("Failed to add to favorites.")
+        }
     }
+
     return (
         <Box sx={{ display: "flex", gap: "1rem" }}>
             <ButtonControl text="Add to Wallet" errorText="Remove from Wallet" error={isInWallet} disabled={disabled} onClick={handleWalletClick} />
