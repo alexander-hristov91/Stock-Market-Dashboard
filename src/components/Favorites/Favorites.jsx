@@ -31,7 +31,7 @@ export default function Favorites() {
     const handleRemoveStock = async (stock) => {
         if (profileData) {
             // Remove the stock from the favorites list
-            const updatedFavorites = profileData.favorites.filter((item) => item !== stock)
+            const updatedFavorites = profileData.favorites.filter((item) => item.stock !== stock)
 
             try {
                 await updateUserFavorites(user.uid, updatedFavorites)
@@ -62,13 +62,16 @@ export default function Favorites() {
                         A list of your portfolio, {profileData.firstname}:
                     </Typography>
                     <List>
-                        {profileData.favorites.map((stock, index) => (
+                        {profileData.favorites.map((item, index) => (
                             <ListItem key={index} sx={{ paddingLeft: 3 }}>
-                                <ListItemText primary={stock} />
-                                <Button variant="outlined" color="primary" onClick={() => handleViewDetails(stock)} sx={{ marginRight: "1rem" }}>
+                                <ListItemText
+                                    primary={item.stock}
+                                    secondary={`Added on: ${new Date(item.addedAt).toLocaleString()}`} // Display the added time
+                                />
+                                <Button variant="outlined" color="primary" onClick={() => handleViewDetails(item.stock)} sx={{ marginRight: "1rem" }}>
                                     View Details
                                 </Button>
-                                <Button variant="outlined" color="secondary" onClick={() => handleRemoveStock(stock)} sx={{ marginRight: "1rem" }}>
+                                <Button variant="outlined" color="secondary" onClick={() => handleRemoveStock(item.stock)} sx={{ marginRight: "1rem" }}>
                                     Remove
                                 </Button>
                             </ListItem>

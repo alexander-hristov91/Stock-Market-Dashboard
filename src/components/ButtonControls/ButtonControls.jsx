@@ -59,7 +59,9 @@ const ButtonControls = ({ selectedSymbols }) => {
             }))
         } else {
             // Add to favorites if it's not there
-            updatedFavorites = [...profileData.favorites, stockSymbol]
+            // updatedFavorites = [...profileData.favorites, stockSymbol]
+            const timestamp = new Date().toISOString() // Get the current time
+            updatedFavorites = [...profileData.favorites, { stock: stockSymbol, addedAt: timestamp }]
             alert(`${stockSymbol} added to favorites!`)
 
             // Update local state immediately to reflect changes
