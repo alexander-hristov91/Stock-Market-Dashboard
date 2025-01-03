@@ -1,4 +1,4 @@
-import { get, set, ref, query, equalTo, orderByChild, update } from "firebase/database"
+import { get, set, ref, query, equalTo, orderByChild, update, getDatabase } from "firebase/database"
 import { db } from "../config/firebase-config"
 
 export const getUserByHandle = async (handle) => {
@@ -44,4 +44,16 @@ export const updateUserData = async (uid, userData) => {
 export const updateUserFavorites = async (uid, favorites) => {
     const userRef = ref(db, `users/${uid}`)
     await update(userRef, { favorites })
+}
+
+export const fetchUserData = async (uid) => {
+    const db = getDatabase()
+    const userRef = ref(db, `users/${uid}`)
+    const snapshot = await get(userRef)
+    if (snapshot.exists()) {
+        return snapshot.val() // Returns the user's data
+    } else {
+        console.error("No user data found!")
+        return null
+    }
 }
