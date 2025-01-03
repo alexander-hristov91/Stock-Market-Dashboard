@@ -1,5 +1,6 @@
 import { Box } from "@mui/material"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { ROW_SELECT_DELAY, SEARCH_DELAY } from "../../app/constants"
 import ButtonControl from "../../components/ButtonControls/ButtonControl"
 import ButtonControls from "../../components/ButtonControls/ButtonControls"
@@ -13,33 +14,20 @@ import useSearchSymbols from "../../shared/useSearchSymbols"
 import scrollToTop from "../../utils/scrollToTop"
 import useTimeout from "../../utils/useTimeout"
 
-/*
-
-Validate all responses and show the errors with pop-up modal(with middleware) and snackbar
-
-Optimize the error response handling process
-
-Validated inputs
-
-Develop a way to find the max minData and max maxDate [0] is not good enough !!!!!!!!!!!!!!!
-
-Optimized the chart to save the formatting and filtering of responses
-
-Fix the chart's series colors, to be more readable
-
-Add more information inside the chart
-
-After you are done with all the details, implement the testing
-
-The small chart in the details screen is called sparkline
-
-*/
+/**
+ * Home component displays a dashboard for stock data.
+ *
+ * This component allows users to search for stock symbols, view their details in a chart and table format,
+ * select specific stocks, and set date ranges for data visualization.
+ */
 const Home = () => {
     const [searchInput, setSearchInput] = useState("")
     const [selectedSymbols, setSelectedSymbols] = useState([])
 
     const [fromDate, setFromDate] = useState(null)
     const [toDate, setToDate] = useState(null)
+
+    const navigate = useNavigate()
 
     const { data: symbols, loading: loadingSymbols, error: errorLoadingSymbols } = useSearchSymbols(searchInput)
 
@@ -68,9 +56,9 @@ const Home = () => {
     }
 
     const handleGoToDetails = useCallback(() => {
-        // Go to details
-        console.log("details")
-    }, [])
+        const symbol = symbolsDetails.data[0].metaData.symbol
+        navigate(`/symbolDetails/${symbol}`)
+    }, [navigate, symbolsDetails])
 
     return (
         <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", width: "90vw", gap: "1rem", marginTop: "1rem" }}>
@@ -81,7 +69,7 @@ const Home = () => {
                     onDatesChange={handleDateChange}
                 />
                 <ButtonControls selectedSymbols={selectedSymbols} />
-                <ButtonControl text="Details" disabled={!symbolsDetails || symbolsDetails.length !== 1} onClick={handleGoToDetails} />
+                <ButtonControl text="Details" disabled={!(symbolsDetails.data && symbolsDetails.data.length === 1)} onClick={handleGoToDetails} />
             </Box>
             <Chart symbolsDetails={symbolsDetails ? symbolsDetails.data : []} loading={loadingSymbolsDetails} fromDate={fromDate} toDate={toDate} onSymbolClick={handleRowSelect} />
             <Search label="Search stocks" onChange={handleSearchEvent} delay={SEARCH_DELAY} />

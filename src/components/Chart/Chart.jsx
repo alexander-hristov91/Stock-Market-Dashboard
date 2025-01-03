@@ -14,17 +14,16 @@ import { addToolTip, moveToolTip, removeOldToolTips } from "./toolTip"
 import useFilteredSeries from "./useFilteredSeries"
 import useFormattedSeries from "./useFormattedSeries"
 
-/** NOT FINISHED
+/**
+ * A React component that renders a stock chart using the Lightweight Charts library.
  *
- * I have to add :
- * error handling
- * no data case
- * optimize the workflow to reduce rerenders
- * check everything to see if it's optimized enough
- * document the code
- * add testing
- * Demos: https://www.tradingview.com/lightweight-charts/
- *
+ * @param {Object} props - The properties passed to the component.
+ * @param {Array<Object>} props.symbolsDetails - An array of objects representing details of the symbols to be displayed on the chart.
+ * @param {boolean} props.loading - A flag indicating whether the chart is in a loading state.
+ * @param {string} props.fromDate - The start date for filtering the chart data (ISO 8601 format).
+ * @param {string} props.toDate - The end date for filtering the chart data (ISO 8601 format).
+ * @param {Function} props.onSymbolClick - Callback function triggered when a symbol is clicked.
+ * @returns {JSX.Element} A React element that renders the stock chart and related UI.
  */
 const Chart = ({ symbolsDetails, loading, fromDate, toDate, onSymbolClick }) => {
     const chartContainerRef = useRef(null)
