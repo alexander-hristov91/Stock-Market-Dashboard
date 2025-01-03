@@ -39,7 +39,7 @@ const Header = () => {
                 <br />
                 {user && (
                     <>
-                        <NavLink to="/mystocks">MyStocks</NavLink>
+                        <NavLink to="/favorites">Favorites</NavLink>
                         <br />
                         <NavLink to="/profile">Profile</NavLink> {/* Add Profile button */}
                     </>
