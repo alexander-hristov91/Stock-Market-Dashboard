@@ -1,5 +1,4 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
-import MyStocks from "../components/MyStocks/MyStocks"
 import Container from "../views/Container/Container"
 import Home from "../views/Home/Home"
 import Login from "../views/Login/Login"
@@ -7,6 +6,8 @@ import Register from "../views/Register/Register"
 import SymbolDetails from "../views/SymbolDetails/SymbolDetails"
 import NotFound from "./NotFound"
 import ProtectedRoute from "./ProtectedRoute"
+import Profile from "../views/Profile/Profile"
+import Favorites from "../components/Favorites/Favorites"
 
 const Routes = () => {
     const router = createBrowserRouter(
@@ -45,10 +46,18 @@ const Routes = () => {
                         ),
                     },
                     {
-                        path: "mystocks",
+                        path: "favorites",
                         element: (
                             <ProtectedRoute>
-                                <MyStocks />
+                                <Favorites />
+                            </ProtectedRoute>
+                        ),
+                    },
+                    {
+                        path: "profile",
+                        element: (
+                            <ProtectedRoute>
+                                <Profile />
                             </ProtectedRoute>
                         ),
                     },
