@@ -44,32 +44,25 @@ const ButtonControls = ({ selectedSymbols }) => {
         const stockSymbol = selectedSymbols[0]
 
         // Check if the stock is already in the favorites list
-        const isAlreadyFavorite = profileData.favorites.includes(stockSymbol)
+        const isAlreadyFavorite = profileData.favorites.some((item) => item.stock === stockSymbol)
 
         let updatedFavorites
         if (isAlreadyFavorite) {
             // Remove from favorites if it's already there
-            updatedFavorites = profileData.favorites.filter((item) => item !== stockSymbol)
+            updatedFavorites = profileData.favorites.filter((item) => item.stock !== stockSymbol)
             alert(`${stockSymbol} removed from favorites!`)
-
-            // Update local state immediately to reflect changes
-            setProfileData((prevState) => ({
-                ...prevState,
-                favorites: updatedFavorites,
-            }))
         } else {
             // Add to favorites if it's not there
-            // updatedFavorites = [...profileData.favorites, stockSymbol]
             const timestamp = new Date().toISOString() // Get the current time
             updatedFavorites = [...profileData.favorites, { stock: stockSymbol, addedAt: timestamp }]
             alert(`${stockSymbol} added to favorites!`)
-
-            // Update local state immediately to reflect changes
-            setProfileData((prevState) => ({
-                ...prevState,
-                favorites: updatedFavorites,
-            }))
         }
+
+        // Update local state immediately to reflect changes
+        setProfileData((prevState) => ({
+            ...prevState,
+            favorites: updatedFavorites,
+        }))
 
         try {
             // Update Firebase with the updated favorites list
@@ -88,7 +81,7 @@ const ButtonControls = ({ selectedSymbols }) => {
 
     // Dynamically set the button text based on whether the stock is a favorite or not
     const stockSymbol = selectedSymbols[0]
-    const isFavorite = profileData && profileData.favorites && profileData.favorites.includes(stockSymbol)
+    const isFavorite = profileData && profileData.favorites && profileData.favorites.some((item) => item.stock === stockSymbol)
 
     // Show a loading spinner while data is being fetched
     if (loading) {

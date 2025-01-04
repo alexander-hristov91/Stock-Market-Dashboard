@@ -3,6 +3,7 @@ import { AppContext } from "../../state/app.context"
 import { getUserData, updateUserFavorites } from "../../services/users.service"
 import { Box, Typography, List, ListItem, ListItemText, CircularProgress, Button } from "@mui/material"
 import { useNavigate } from "react-router-dom"
+import { navigateToStockDetails } from "../../services/stock.service"
 
 export default function Favorites() {
     const { user } = useContext(AppContext)
@@ -50,8 +51,7 @@ export default function Favorites() {
     }
 
     const handleViewDetails = (stock) => {
-        // Navigate to stock details page (replace with your own routing logic)
-        navigate(`/stock/${stock}`)
+        navigateToStockDetails(navigate, stock)
     }
 
     return (
