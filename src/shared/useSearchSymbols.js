@@ -12,6 +12,8 @@ import { isSearchInputValid } from "./validations"
  */
 const useSearchSymbols = (searchInput) => {
     const dispatch = useDispatch()
+    const searchSymbolsLoading = useAppSelector(selectSearchSymbolsLoading)
+    const symbols = useAppSelector(selectSearchedSymbols)
     const errors = useAppSelector(selectSearchSymbolsErrors)
 
     const isValid = useMemo(() => {
@@ -31,8 +33,6 @@ const useSearchSymbols = (searchInput) => {
 
     useSnackbarModal({ errors: searchErrors })
 
-    const searchSymbolsLoading = useAppSelector(selectSearchSymbolsLoading)
-    const symbols = useAppSelector(selectSearchedSymbols)
     useEffect(() => {
         if (searchInput && isValid) dispatch(searchSymbols(searchInput))
     }, [searchInput, isValid, dispatch])

@@ -1,7 +1,7 @@
 import { Box } from "@mui/material"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { ROW_SELECT_DELAY, SEARCH_DELAY } from "../../app/constants"
+import { SEARCH_DELAY } from "../../app/constants"
 import ButtonControl from "../../components/ButtonControls/ButtonControl"
 import ButtonControls from "../../components/ButtonControls/ButtonControls"
 import Chart from "../../components/Chart/Chart"
@@ -12,7 +12,6 @@ import Search from "../../components/Search/Search"
 import useGetSymbolsData from "../../shared/useGetSymbolsData"
 import useSearchSymbols from "../../shared/useSearchSymbols"
 import scrollToTop from "../../utils/scrollToTop"
-import useTimeout from "../../utils/useTimeout"
 
 /**
  * Home component displays a dashboard for stock data.
@@ -44,16 +43,16 @@ const Home = () => {
         scrollToTop()
     }, [loadingSymbolsDetails])
 
-    const handleRowSelect = useTimeout((selectedSymbol) => {
+    const handleRowSelect = useCallback((selectedSymbol) => {
         setSelectedSymbols((prev) => {
             const hasIndex = prev.includes(selectedSymbol)
             return !hasIndex ? [...prev, selectedSymbol] : prev.filter((inId) => inId !== selectedSymbol)
         })
-    }, ROW_SELECT_DELAY)
+    }, [])
 
-    const handleSearchEvent = (event) => {
+    const handleSearchEvent = useCallback((event) => {
         setSearchInput(event.target.value)
-    }
+    }, [])
 
     const handleGoToDetails = useCallback(() => {
         const symbol = symbolsDetails.data[0].metaData.symbol

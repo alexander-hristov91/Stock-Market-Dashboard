@@ -5,6 +5,7 @@ const useFilteredSeries = (seriesFormatted, fromDate, toDate, filterByTimeStamp)
 
     const seriesData = useMemo(() => {
         if (seriesFormatted.length === 0) return []
+        // console.log("useFilteredSeries")
         if (!fromDate || !toDate) return seriesFormatted
 
         return seriesFormatted.map((data) => {

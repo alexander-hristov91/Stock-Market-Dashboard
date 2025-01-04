@@ -99,7 +99,7 @@ export const dataSlice = createAppSlice({
 
                     const { data, errors } = await getTimeSeriesMonthly(selectedSymbols)
                     // Simulate network delay, remove in production
-                    await new Promise((resolve) => setTimeout(resolve, 1000))
+                    //await new Promise((resolve) => setTimeout(resolve, 1000))
 
                     // Even if data is [] it will not break
                     const formattedResponse = data.map((res) => symbolDataFormatter(res, TIME_SERIES.TIME_SERIES_MONTHLY))
@@ -141,7 +141,13 @@ export const dataSlice = createAppSlice({
     // state as their first argument.
     selectors: {
         selectSearchedSymbols: (state) => state.searchedSymbols,
+
         selectSymbolsData: (state) => state.symbolsData,
+        // Have to find a way to pass a param here, so the usage is const symbolDetails = useAppSelector(selectSymbolData, 'AAPL')
+        selectSymbolData: (state) => {
+            console.log("")
+        },
+
         selectSearchSymbolsLoading: (state) => state.loading.searchSymbols,
         selectGetSymbolsDataLoading: (state) => state.loading.getSymbolsData,
 
@@ -154,5 +160,12 @@ export const dataSlice = createAppSlice({
 export const { searchSymbols, getSymbolsData } = dataSlice.actions
 
 // Selectors returned by `slice.selectors` take the root state as their first argument.
-export const { selectSearchedSymbols, selectSymbolsData, selectGetSymbolsDataLoading, selectSearchSymbolsLoading, selectSearchSymbolsErrors, selectGetSymbolsDataErrors } =
-    dataSlice.selectors
+export const {
+    selectSearchedSymbols,
+    selectSymbolsData,
+    selectSymbolData,
+    selectGetSymbolsDataLoading,
+    selectSearchSymbolsLoading,
+    selectSearchSymbolsErrors,
+    selectGetSymbolsDataErrors,
+} = dataSlice.selectors
