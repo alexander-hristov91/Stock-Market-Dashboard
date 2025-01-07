@@ -20,9 +20,9 @@ const Profile = () => {
                 const userData = data ? data[user.uid] : null
                 setProfileData(userData)
                 setFormData({
-                    username: data.username,
-                    firstname: data.firstname,
-                    lastname: data.lastname,
+                    username: userData?.username || "",
+                    firstname: userData?.firstname || "",
+                    lastname: userData?.lastname || "",
                 })
             }
             fetchData()
@@ -41,9 +41,11 @@ const Profile = () => {
         e.preventDefault()
         try {
             await updateUserData(user.uid, formData) // Use user.uid to update the correct profile
-            // Re-fetch the data after updating
-            const updatedData = await getUserData(user.uid)
-            setProfileData(updatedData) // Update the displayed profile data
+            // Update the displayed profile data immediately
+            setProfileData((prevData) => ({
+                ...prevData,
+                ...formData,
+            }))
             setIsEditing(false) // Exit edit mode
         } catch (error) {
             console.error("Error updating profile:", error)
