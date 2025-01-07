@@ -57,7 +57,7 @@ export default function Favorites() {
     return (
         <header>
             {profileData && profileData.favorites && profileData.favorites.length > 0 ? (
-                <Box sx={{ padding: "7rem" }}>
+                <Box sx={{ padding: "10rem" }}>
                     <Typography variant="h5" sx={{ marginBottom: "2rem", fontWeight: "bold" }}>
                         A list of your portfolio, {profileData.firstname}:
                     </Typography>

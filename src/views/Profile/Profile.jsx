@@ -1,6 +1,8 @@
 import React, { useContext, useEffect, useState } from "react"
 import { AppContext } from "../../state/app.context"
 import { getUserData, updateUserData } from "../../services/users.service"
+import { logoutUser } from "../../services/auth.service"
+import { useNavigate } from "react-router-dom"
 
 const Profile = () => {
     const { user, userData, setAppState } = useContext(AppContext)
@@ -12,7 +14,12 @@ const Profile = () => {
         lastname: "",
         avatar: "",
     })
-
+    const navigate = useNavigate()
+    const logout = async () => {
+        await logoutUser()
+        setAppState({ user: null, userData: null })
+        navigate("/login")
+    }
     useEffect(() => {
         if (user) {
             const fetchData = async () => {
@@ -66,6 +73,7 @@ const Profile = () => {
     return (
         <div>
             <h1>{profileData.username}&apos;s Profile</h1>
+            {/* {user && <button onClick={logout}>LogOut</button>} */}
             <img src={profileData.avatar || "https://via.placeholder.com/150"} alt="Avatar" style={{ width: "150px", height: "150px", borderRadius: "50%" }} />
             {isEditing ? (
                 <form onSubmit={handleSubmit}>
