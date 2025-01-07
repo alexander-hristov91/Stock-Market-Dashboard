@@ -33,12 +33,9 @@ export const getUserData = async (uid) => {
 }
 
 export const updateUserData = async (uid, userData) => {
-    const userRef = ref(db, `users/${uid}`) // Update the path based on the username
-    await update(userRef, {
-        username: userData.username,
-        firstname: userData.firstname,
-        lastname: userData.lastname,
-    })
+    const db = getDatabase() // Adjust for Firestore if using Firestore
+    const userRef = ref(db, `users/${uid}`)
+    await update(userRef, userData)
 }
 
 export const updateUserFavorites = async (uid, favorites) => {

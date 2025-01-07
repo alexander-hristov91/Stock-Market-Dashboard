@@ -5,6 +5,7 @@ import { useCallback, useContext } from "react"
 import { NavLink, useNavigate } from "react-router-dom"
 import { logoutUser } from "../../services/auth.service"
 import { AppContext } from "../../state/app.context"
+import Avatar from "@mui/material/Avatar"
 
 // Finding icons: https://mui.com/material-ui/material-icons/
 const Header = () => {
@@ -33,7 +34,7 @@ const Header = () => {
                 minWidth: "100vw",
             }}
         >
-            <h1>Stock Market Dashboard</h1>
+            <NavLink to="/home">Stock Market Dashboard</NavLink>
             <nav>
                 <NavLink to="/home">Home</NavLink>
                 <br />
@@ -41,7 +42,10 @@ const Header = () => {
                     <>
                         <NavLink to="/favorites">Favorites</NavLink>
                         <br />
-                        <NavLink to="/profile">Profile</NavLink> {/* Add Profile button */}
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                            <NavLink to="/profile">Profile</NavLink>
+                            <Avatar src={userData?.avatar || "https://via.placeholder.com/40"} alt="User Avatar" sx={{ width: 40, height: 40 }} />
+                        </div>
                     </>
                 )}
                 <br />
@@ -54,7 +58,6 @@ const Header = () => {
                     {mode === "light" ? <NightsStayIcon htmlColor="white" /> : <LightModeIcon htmlColor="white" />}
                 </IconButton>
             </nav>
-            {userData && <p>Welcome, {userData.handle}</p>} {/* Display username */}
         </AppBar>
     )
 }

@@ -1,20 +1,20 @@
 import React, { useContext, useEffect, useState } from "react"
 import { AppContext } from "../../state/app.context"
-import { getUserData, updateUserData } from "../../services/users.service" // Add the update function
+import { getUserData, updateUserData } from "../../services/users.service"
 
 const Profile = () => {
-    const { user, userData } = useContext(AppContext)
+    const { user, userData, setAppState } = useContext(AppContext)
     const [profileData, setProfileData] = useState(null)
-    const [isEditing, setIsEditing] = useState(false) // State to toggle edit mode
+    const [isEditing, setIsEditing] = useState(false)
     const [formData, setFormData] = useState({
         username: "",
         firstname: "",
         lastname: "",
+        avatar: "",
     })
 
     useEffect(() => {
         if (user) {
-            // Fetch user data from Firebase when the component mounts
             const fetchData = async () => {
                 const data = await getUserData(user.uid)
                 const userData = data ? data[user.uid] : null
@@ -23,11 +23,17 @@ const Profile = () => {
                     username: userData?.username || "",
                     firstname: userData?.firstname || "",
                     lastname: userData?.lastname || "",
+                    avatar: userData?.avatar || "",
                 })
+                // Update AppContext with the latest user data
+                setAppState((prevState) => ({
+                    ...prevState,
+                    userData: userData,
+                }))
             }
             fetchData()
         }
-    }, [user])
+    }, [user, setAppState])
 
     const handleChange = (e) => {
         const { name, value } = e.target
@@ -40,12 +46,13 @@ const Profile = () => {
     const handleSubmit = async (e) => {
         e.preventDefault()
         try {
-            await updateUserData(user.uid, formData) // Use user.uid to update the correct profile
-            // Update the displayed profile data immediately
-            setProfileData((prevData) => ({
-                ...prevData,
-                ...formData,
-            }))
+            const updatedData = { ...formData }
+            await updateUserData(user.uid, updatedData)
+            setProfileData(updatedData) // Update displayed profile data
+            setAppState((prevState) => ({
+                ...prevState,
+                userData: updatedData,
+            })) // Update the AppContext with the updated avatar
             setIsEditing(false) // Exit edit mode
         } catch (error) {
             console.error("Error updating profile:", error)
@@ -59,7 +66,7 @@ const Profile = () => {
     return (
         <div>
             <h1>{profileData.username}&apos;s Profile</h1>
-
+            <img src={profileData.avatar || "https://via.placeholder.com/150"} alt="Avatar" style={{ width: "150px", height: "150px", borderRadius: "50%" }} />
             {isEditing ? (
                 <form onSubmit={handleSubmit}>
                     <div>
@@ -73,6 +80,10 @@ const Profile = () => {
                     <div>
                         <label>Last Name:</label>
                         <input type="text" name="lastname" value={formData.lastname} onChange={handleChange} />
+                    </div>
+                    <div>
+                        <label>Avatar URL:</label>
+                        <input type="text" name="avatar" value={formData.avatar} onChange={handleChange} />
                     </div>
                     <button type="submit">Save</button>
                 </form>
