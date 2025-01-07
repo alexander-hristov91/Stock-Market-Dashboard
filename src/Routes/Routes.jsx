@@ -37,6 +37,14 @@ const Routes = () => {
                             </ProtectedRoute>
                         ),
                     },
+                    // {
+                    //     path: "logo",
+                    //     element: (
+                    //         <ProtectedRoute>
+                    //             <Home />
+                    //         </ProtectedRoute>
+                    //     ),
+                    // },
                     {
                         path: "symbolDetails/:symbol",
                         element: (
