@@ -6,11 +6,12 @@ import { counterSlice } from "../components/counter/counterSlice"
 import { quotesApiSlice } from "../components/quotes/quotesApiSlice"
 import defaultErrorMiddleware from "../middleware/defaultErrorMiddleware"
 import errorMiddleware from "../middleware/errorMiddleware"
+import { dataApiSlice } from "../shared/dataApiSlice"
 import { dataSlice } from "../shared/dataSlice"
 
 // `combineSlices` automatically combines the reducers using
 // their `reducerPath`s, therefore we no longer need to call `combineReducers`.
-const rootReducer = combineSlices(counterSlice, quotesApiSlice, dataSlice, appModalSlice, snackbarModalSlice)
+const rootReducer = combineSlices(counterSlice, quotesApiSlice, dataApiSlice, dataSlice, appModalSlice, snackbarModalSlice)
 // Infer the `RootState` type from the root reducer
 
 // The store setup is wrapped in `makeStore` to allow reuse
@@ -21,7 +22,7 @@ export const makeStore = (preloadedState) => {
         // Adding the api middleware enables caching, invalidation, polling,
         // and other useful features of `rtk-query`.
         middleware: (getDefaultMiddleware) => {
-            return getDefaultMiddleware().concat(quotesApiSlice.middleware, defaultErrorMiddleware, errorMiddleware)
+            return getDefaultMiddleware().concat(quotesApiSlice.middleware, dataApiSlice.middleware, defaultErrorMiddleware, errorMiddleware)
         },
         preloadedState,
     })

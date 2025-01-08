@@ -1,7 +1,23 @@
-import PropTypes from "prop-types"
-import ActionCell from "../Cells/ActionCell"
+import ActionCell from "../../components/DataTable/Cells/ActionCell"
 
-export const homeTableFormatter = (data) => {
+/**
+ * Formats the input data into a structured table with columns and rows.
+ * The columns are predefined with specific IDs and labels, and the rows are
+ * mapped from the input data, with each row containing a set of cells that
+ * correspond to the predefined columns.
+ *
+ * @param {Array<Object>} data - The input data to format. Each object in the array
+ *                               represents a row, with keys corresponding to
+ *                               the column IDs (e.g., "symbol", "name", etc.).
+ *
+ * @returns {Object} - An object containing:
+ *   - {Array<Object>} headCells: An array of column definitions, each with an
+ *     `id` and `label` (and optionally `align` and `CellComponent`).
+ *   - {Array<Object>} rows: An array of row data, each with an `id` (the row
+ *     identifier) and a `cols` array containing the formatted cells for the row.
+ *
+ */
+export const tableFormatter = (data) => {
     // id should be exactly the same as the property in the cleaned response
     // Bad "5. marketOpen"
     // Bad "marketopen" - wrong case
@@ -69,20 +85,4 @@ export const homeTableFormatter = (data) => {
     })
 
     return { headCells, rows }
-}
-
-homeTableFormatter.propTypes = {
-    data: PropTypes.arrayOf(
-        PropTypes.shape({
-            symbol: PropTypes.string,
-            name: PropTypes.string,
-            type: PropTypes.string,
-            region: PropTypes.string,
-            marketOpen: PropTypes.string,
-            marketClose: PropTypes.string,
-            timezone: PropTypes.string,
-            currency: PropTypes.string,
-            matchScore: PropTypes.string,
-        }),
-    ).isRequired,
 }

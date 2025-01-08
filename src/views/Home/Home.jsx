@@ -1,17 +1,16 @@
 import { Box } from "@mui/material"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { SEARCH_DELAY } from "../../app/constants"
+import { DEFAULT_FREQUENCY, SEARCH_DELAY } from "../../app/constants"
 import ButtonControl from "../../components/ButtonControls/ButtonControl"
-import ButtonControls from "../../components/ButtonControls/ButtonControls"
 import Chart from "../../components/Chart/Chart"
 import EnhancedTable from "../../components/DataTable/EnhancedTable"
-import { homeTableFormatter } from "../../components/DataTable/Formatters/homeFormatter"
 import Dates from "../../components/Dates/Dates"
 import Search from "../../components/Search/Search"
 import useGetSymbolsData from "../../shared/useGetSymbolsData"
 import useSearchSymbols from "../../shared/useSearchSymbols"
 import scrollToTop from "../../utils/scrollToTop"
+import { tableFormatter } from "./tableFormatter"
 
 /**
  * Home component displays a dashboard for stock data.
@@ -30,9 +29,19 @@ const Home = () => {
 
     const { data: symbols, loading: loadingSymbols, error: errorLoadingSymbols } = useSearchSymbols(searchInput)
 
-    const { data: symbolsDetails, loading: loadingSymbolsDetails, error: errorSymbolsDetails } = useGetSymbolsData(selectedSymbols)
+    // Do not use! Not DONE!
+    // const { data, isError, isLoading, isSuccess } = useSearchSymbolsQuery(searchInput, { skip: !isSearchInputValid(searchInput) })
 
-    const { headCells, rows } = useMemo(() => (symbols ? homeTableFormatter(symbols) : { headCells: null, rows: null }), [symbols])
+    const { data: symbolsDetails, loading: loadingSymbolsDetails, error: errorSymbolsDetails } = useGetSymbolsData(selectedSymbols, DEFAULT_FREQUENCY)
+
+    const { headCells, rows } = useMemo(() => (symbols ? tableFormatter(symbols) : { headCells: null, rows: null }), [symbols])
+
+    useEffect(() => {
+        if (symbolsDetails) {
+            setFromDate(symbolsDetails.metaData.minDate)
+            setToDate(symbolsDetails.metaData.maxDate)
+        }
+    }, [symbolsDetails])
 
     const handleDateChange = useCallback((from, to) => {
         setFromDate(from)
@@ -63,12 +72,13 @@ const Home = () => {
         <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", width: "90vw", gap: "1rem", marginTop: "1rem" }}>
             <Box sx={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "1rem" }}>
                 <Dates
-                    max={symbolsDetails.metaData ? symbolsDetails.metaData.maxDate : null}
-                    min={symbolsDetails.metaData ? symbolsDetails.metaData.minDate : null}
+                    fromDate={fromDate}
+                    toDate={toDate}
+                    max={symbolsDetails ? symbolsDetails.metaData.maxDate : null}
+                    min={symbolsDetails ? symbolsDetails.metaData.minDate : null}
                     onDatesChange={handleDateChange}
                 />
-                <ButtonControls selectedSymbols={selectedSymbols} />
-                <ButtonControl text="Details" disabled={!(symbolsDetails.data && symbolsDetails.data.length === 1)} onClick={handleGoToDetails} />
+                <ButtonControl text="Details" disabled={symbolsDetails ? symbolsDetails.data.length !== 1 : true} onClick={handleGoToDetails} />
             </Box>
             <Chart symbolsDetails={symbolsDetails ? symbolsDetails.data : []} loading={loadingSymbolsDetails} fromDate={fromDate} toDate={toDate} onSymbolClick={handleRowSelect} />
             <Search label="Search stocks" onChange={handleSearchEvent} delay={SEARCH_DELAY} />

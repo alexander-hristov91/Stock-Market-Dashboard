@@ -2,7 +2,7 @@ import { Box } from "@mui/material"
 import { DatePicker } from "@mui/x-date-pickers"
 import dayjs from "dayjs"
 import PropTypes from "prop-types"
-import React, { memo, useEffect, useState } from "react"
+import React, { memo, useCallback, useMemo } from "react"
 import { DATE_FORMAT } from "../../app/constants"
 
 /**
@@ -30,37 +30,36 @@ import { DATE_FORMAT } from "../../app/constants"
  *   onDatesChange={(fromDate, toDate) => console.log({ fromDate, toDate })}
  * />
  */
-const Dates = ({ min, max, onDatesChange }) => {
-    // When using ref values, DatePicker can't use maxDate/minDate from other refs
-    // I can't say, fromDate, can't be bigger than the current value of toDate
+const Dates = ({ fromDate = null, toDate = null, min = null, max = null, onDatesChange }) => {
+    const onFromDateChange = useCallback(
+        (newFromDateValue) => {
+            const formattedDate = newFromDateValue.format(DATE_FORMAT)
+            onDatesChange(formattedDate, toDate)
+        },
+        [onDatesChange, toDate],
+    )
 
-    // Here we don't set the min value directly, because it should allow for null values
-    // If we set it directly, to update it automatically, it would require those props to be filled with state values
-    // That requires the parent to put those values in useState and not pass them dynamically from a response
-    const [fromDate, setFromDate] = useState(null)
-    const [toDate, setToDate] = useState(null)
+    const onToDateChange = useCallback(
+        (newToDateValue) => {
+            const formattedDate = newToDateValue.format(DATE_FORMAT)
+            onDatesChange(fromDate, formattedDate)
+        },
+        [onDatesChange, fromDate],
+    )
 
-    // When the dates are not longer null, set them
-    useEffect(() => {
-        setFromDate(min ? dayjs(min) : null)
-        setToDate(max ? dayjs(max) : null)
-    }, [min, max])
+    const objectFromDate = useMemo(() => (fromDate ? dayjs(fromDate) : null), [fromDate])
+    const objectToDate = useMemo(() => (toDate ? dayjs(toDate) : null), [toDate])
 
-    useEffect(() => {
-        const formattedFromDate = fromDate ? fromDate.format("YYYY-MM-DD") : null
-        const formattedToDate = toDate ? toDate.format("YYYY-MM-DD") : null
-        onDatesChange(formattedFromDate, formattedToDate)
-    }, [onDatesChange, fromDate, toDate])
-
-    // TODO: Make the DatePicker in to a reusable component
     return (
         <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", width: "fit-content", gap: "1rem" }}>
-            <DatePicker format={DATE_FORMAT} onChange={(newValue) => setFromDate(newValue)} minDate={dayjs(min)} maxDate={toDate} label="From:" value={fromDate} />
-            <DatePicker format={DATE_FORMAT} onChange={(newValue) => setToDate(newValue)} minDate={fromDate} maxDate={dayjs(max)} label="To:" value={toDate} />
+            <DatePicker format={DATE_FORMAT} onChange={(newValue) => onFromDateChange(newValue)} minDate={dayjs(min)} maxDate={objectToDate} label="From:" value={objectFromDate} />
+            <DatePicker format={DATE_FORMAT} onChange={(newValue) => onToDateChange(newValue)} minDate={objectFromDate} maxDate={dayjs(max)} label="To:" value={objectToDate} />
         </Box>
     )
 }
 Dates.propTypes = {
+    fromDate: PropTypes.string,
+    toDate: PropTypes.string,
     min: PropTypes.string,
     max: PropTypes.string,
     onDatesChange: PropTypes.func.isRequired,

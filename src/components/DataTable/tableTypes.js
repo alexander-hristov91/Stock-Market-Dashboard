@@ -37,7 +37,7 @@ export const EnhancedTableType = {
     headCells: headType,
     rows: rowType,
     selected: PropTypes.arrayOf(PropTypes.string),
-    onRowSelect: PropTypes.func.isRequired,
+    onRowSelect: PropTypes.func,
     skeleton: skeletonShape,
     defaultSortColumn: PropTypes.string,
     defaultOrder: orderType,

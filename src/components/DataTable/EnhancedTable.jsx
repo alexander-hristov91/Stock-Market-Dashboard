@@ -55,7 +55,7 @@ import { EnhancedTableType } from "./TableTypes"
 const EnhancedTable = ({
     headCells,
     rows,
-    onRowSelect,
+    onRowSelect = () => {},
     selected = [],
     defaultSortColumn = "symbol",
     defaultOrder = "desc",

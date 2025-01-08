@@ -2,10 +2,11 @@ import { Box, Chip, Typography } from "@mui/material"
 import PropTypes from "prop-types"
 import { memo, useCallback, useMemo } from "react"
 import { symbolDataFormatterResType } from "../../utils/symbolDataFormatter"
-import ChartSizeButtons from "./ChartSizeButtons/ChartSizeButtons"
-import { chartSizeButtonsOptions } from "./types"
+import ButtonControls from "../ButtonControls/ButtonControls"
+import ButtonGroupOptions from "../ButtonGroupOptions/ButtonGroupOptions"
+import { chartSizeButtonsOptions, chartTypeButtonsOptions } from "./types"
 
-const ChartHeader = ({ symbolsDetails, onChipClick, chartSize = "mid", onChartSizeClick }) => {
+const ChartHeader = ({ symbolsDetails, onChipClick, chartSize = "mid", chartType = "candles", onChartSizeClick, onChartTypeClick }) => {
     const symbols = useMemo(() => symbolsDetails.map(({ metaData }) => metaData.symbol), [symbolsDetails])
 
     const chipClicked = useCallback((clickedSymbol) => onChipClick(clickedSymbol), [onChipClick])
@@ -16,7 +17,10 @@ const ChartHeader = ({ symbolsDetails, onChipClick, chartSize = "mid", onChartSi
 
     const handleChartSizeClick = useCallback((size) => onChartSizeClick(size), [onChartSizeClick])
 
+    const handleChartTypeClick = useCallback((size) => onChartTypeClick(size), [onChartTypeClick])
+
     const symbolsButtons = useMemo(() => {
+        if (symbols.length < 2) return []
         return symbols.map((symbol) => {
             return <Chip key={symbol} label={symbol} color="primary" onDelete={() => handleDelete(symbol)} onClick={() => handleClick(symbol)} />
         })
@@ -24,14 +28,22 @@ const ChartHeader = ({ symbolsDetails, onChipClick, chartSize = "mid", onChartSi
 
     if (!symbolsDetails || !Array.isArray(symbolsDetails) || symbolsDetails.length === 0) return null
 
+    let headerText = ""
+    if (symbolsDetails[0].metaData.frequency === "daily") headerText = "Daily records"
+    if (symbolsDetails[0].metaData.frequency === "weekly") headerText = "Weekly records"
+    if (symbolsDetails[0].metaData.frequency === "monthly") headerText = "Monthly records"
+
     return (
         <Box sx={{ display: "flex", alignItems: "flex-end", gap: "1rem", justifyContent: "space-between" }}>
             <Box sx={{ alignSelf: "flex-start", display: "flex", alignItems: "flex-end", gap: "1rem" }}>
                 {symbolsButtons}
-                <Typography>{`Monthly records Updated at: ${symbolsDetails[0].metaData.lastRefreshed} ${symbolsDetails[0].metaData.timeZone}`}</Typography>
+                <Typography>{`${headerText} Updated at: ${symbolsDetails[0].metaData.lastRefreshed} ${symbolsDetails[0].metaData.timeZone}`}</Typography>
+                <ButtonControls selectedSymbols={symbols} />
             </Box>
-
-            <ChartSizeButtons chartSize={chartSize} onChartSizeClick={handleChartSizeClick} />
+            <Box sx={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}>
+                <ButtonGroupOptions selected={chartType} options={chartTypeButtonsOptions} onButtonClick={handleChartTypeClick} disabled={symbols.length !== 1} />
+                <ButtonGroupOptions selected={chartSize} options={chartSizeButtonsOptions} onButtonClick={handleChartSizeClick} />
+            </Box>
         </Box>
     )
 }
@@ -39,8 +51,10 @@ const ChartHeader = ({ symbolsDetails, onChipClick, chartSize = "mid", onChartSi
 ChartHeader.propTypes = {
     symbolsDetails: PropTypes.arrayOf(symbolDataFormatterResType).isRequired,
     onChipClick: PropTypes.func.isRequired,
-    chartSize: PropTypes.oneOf(chartSizeButtonsOptions),
+    chartSize: PropTypes.string,
+    chartType: PropTypes.string,
     onChartSizeClick: PropTypes.func.isRequired,
+    onChartTypeClick: PropTypes.func.isRequired,
 }
 
 export default memo(ChartHeader)

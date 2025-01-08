@@ -17,7 +17,7 @@ const useFormattedSeries = (symbolsDetails, formatter) => {
     const [savedFormatted, setSavedFormatted] = useState({})
 
     // lastRefreshed is in format YYYY-MM-DD, so that cache will be valid for the whole day
-    const keyGenerator = useCallback((symbolData) => symbolData.metaData.symbol + symbolData.metaData.lastRefreshed, [])
+    const keyGenerator = useCallback((symbolData) => symbolData.metaData.symbol + symbolData.metaData.lastRefreshed + symbolData.metaData.frequency, [])
 
     const isIntraday = useCallback((symbolData) => symbolData.metaData.information.includes("Intraday"), [])
 
@@ -26,7 +26,6 @@ const useFormattedSeries = (symbolsDetails, formatter) => {
             const key = keyGenerator(symbolData)
             const isSaved = savedFormatted[key]
 
-            //
             if (!isSaved || isIntraday(symbolData)) {
                 acc.newSymbols.push(symbolData)
             } else {

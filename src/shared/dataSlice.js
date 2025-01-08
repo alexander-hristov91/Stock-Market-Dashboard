@@ -4,13 +4,13 @@ import { createAppSlice } from "../app/createAppSlice"
 import getTotalMaxAndMinDates from "../utils/getTotalMaxAndMinDates"
 import { objectKeysFormatter } from "../utils/objectKeysFormatter"
 import { symbolDataFormatter } from "../utils/symbolDataFormatter"
-import { getSymbolSearch, getTimeSeriesMonthly } from "./dataAPI"
+import { getSymbolSearch, getTimeSeriesDaily, getTimeSeriesIntraday, getTimeSeriesMonthly, getTimeSeriesWeekly, intervalOptions } from "./dataAPI"
 import { formatCriticalError, formatPartialErrors, organizeErrors } from "./handleErrors"
-import { areSelectedSymbolsValid, isSearchInputValid } from "./validations"
+import { areSelectedSymbolsValid, isFrequencyValid, isSearchInputValid } from "./validations"
 
 const initialState = {
     searchedSymbols: null, // replace with empty array and the table will show with "No data" message
-    symbolsData: { metaData: null, data: [] },
+    symbolsData: null,
     errors: {
         searchSymbols: {},
         getSymbolsData: {},
@@ -64,7 +64,7 @@ export const dataSlice = createAppSlice({
                     const filteredData = filterStocks(formattedData, symbol)
 
                     // Simulate network delay, remove in production
-                    // await new Promise((resolve) => setTimeout(resolve, 1000))
+                    await new Promise((resolve) => setTimeout(resolve, 1000))
 
                     return { data: filteredData, errors: formattedPartialErrors }
                 } catch (error) {
@@ -90,19 +90,41 @@ export const dataSlice = createAppSlice({
         ),
 
         getSymbolsData: create.asyncThunk(
-            async ({ selectedSymbols }, { rejectWithValue }) => {
+            async ({ selectedSymbols, frequency }, { rejectWithValue }) => {
                 try {
-                    if (!areSelectedSymbolsValid(selectedSymbols)) return { data: { metaData: null, data: [] }, errors: {} }
+                    if (!areSelectedSymbolsValid(selectedSymbols) || !isFrequencyValid(frequency)) return { data: { metaData: null, data: [] }, errors: {} }
 
                     // For testing critical errors
                     // if (1 == 1) throw new Error("getSymbolsData failed")
 
-                    const { data, errors } = await getTimeSeriesMonthly(selectedSymbols)
+                    let frequencyFunction = getTimeSeriesMonthly
+                    let intervalString = TIME_SERIES.TIME_SERIES_MONTHLY
+                    if (frequency === "monthly") {
+                        frequencyFunction = getTimeSeriesMonthly
+                        intervalString = TIME_SERIES.TIME_SERIES_MONTHLY
+                    }
+                    if (frequency === "weekly") {
+                        frequencyFunction = getTimeSeriesWeekly
+                        intervalString = TIME_SERIES.TIME_SERIES_WEEKLY
+                    }
+                    if (frequency === "daily") {
+                        frequencyFunction = getTimeSeriesDaily
+                        intervalString = TIME_SERIES.TIME_SERIES_DAILY
+                    }
+
+                    if (intervalOptions.includes(frequency)) {
+                        frequencyFunction = getTimeSeriesIntraday
+                        intervalString = TIME_SERIES[frequency]
+                    }
+
+                    // "1min", "5min", "15min", "30min", "60min", "1day", "1week", "1month", "1year", "all"
+
+                    const { data, errors } = await frequencyFunction(selectedSymbols, frequency)
                     // Simulate network delay, remove in production
-                    //await new Promise((resolve) => setTimeout(resolve, 1000))
+                    await new Promise((resolve) => setTimeout(resolve, 1000))
 
                     // Even if data is [] it will not break
-                    const formattedResponse = data.map((res) => symbolDataFormatter(res, TIME_SERIES.TIME_SERIES_MONTHLY))
+                    const formattedResponse = data.map((res) => symbolDataFormatter(res, intervalString, frequency))
 
                     const withTotalMaxAndMin = getTotalMaxAndMinDates(formattedResponse)
 
@@ -144,8 +166,9 @@ export const dataSlice = createAppSlice({
 
         selectSymbolsData: (state) => state.symbolsData,
         // Have to find a way to pass a param here, so the usage is const symbolDetails = useAppSelector(selectSymbolData, 'AAPL')
-        selectSymbolData: (state) => {
-            console.log("")
+
+        selectSymbolData: (state, symbol) => {
+            return state.symbolsData.data.filter(({ metaData }) => metaData.symbol === symbol)[0]
         },
 
         selectSearchSymbolsLoading: (state) => state.loading.searchSymbols,

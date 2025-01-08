@@ -1,4 +1,5 @@
 import dayjs from "dayjs"
+import { DATE_FORMAT } from "../app/constants"
 
 /**
  * Used to decorate the array of multiple symbols data by adding a wrapping object
@@ -8,21 +9,29 @@ import dayjs from "dayjs"
 const getTotalMaxAndMinDates = (formattedResponse) => {
     return formattedResponse.reduce(
         (acc, res) => {
-            const prevMaxDate = dayjs(acc.metaData.maxDate)
             const currentMaxDate = dayjs(res.metaData.maxDate)
-            if (currentMaxDate.isAfter(prevMaxDate)) {
-                acc.metaData.maxDate = currentMaxDate.format("YYYY-MM-DD")
+            if (acc.metaData.maxDate) {
+                const prevMaxDate = dayjs(acc.metaData.maxDate)
+                if (currentMaxDate.isAfter(prevMaxDate)) {
+                    acc.metaData.maxDate = currentMaxDate.format(DATE_FORMAT)
+                }
+            } else {
+                acc.metaData.maxDate = currentMaxDate.format(DATE_FORMAT)
             }
 
-            const prevMinDate = dayjs(acc.metaData.minDate)
             const currentMinDate = dayjs(res.metaData.minDate)
-            if (currentMinDate.isBefore(prevMinDate)) {
-                acc.metaData.minDate = currentMinDate.format("YYYY-MM-DD")
+            if (acc.metaData.minDate) {
+                const prevMinDate = dayjs(acc.metaData.minDate)
+                if (currentMinDate.isBefore(prevMinDate)) {
+                    acc.metaData.minDate = currentMinDate.format(DATE_FORMAT)
+                }
+            } else {
+                acc.metaData.minDate = currentMinDate.format(DATE_FORMAT)
             }
 
             return acc
         },
-        { metaData: { maxDate: "1000-12-20", minDate: "3024-12-20" }, data: formattedResponse },
+        { metaData: { maxDate: null, minDate: null }, data: formattedResponse },
     )
 }
 

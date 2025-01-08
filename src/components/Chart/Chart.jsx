@@ -11,6 +11,7 @@ import { addLegend, addLegendContainer, removeOldLegend, updateLegend } from "./
 import * as options from "./options"
 import * as series from "./series"
 import { addToolTip, moveToolTip, removeOldToolTips } from "./toolTip"
+import { chartSizeButtonsOptions, chartTypeButtonsOptions } from "./types"
 import useFilteredSeries from "./useFilteredSeries"
 import useFormattedSeries from "./useFormattedSeries"
 
@@ -22,17 +23,19 @@ import useFormattedSeries from "./useFormattedSeries"
  * @param {boolean} props.loading - A flag indicating whether the chart is in a loading state.
  * @param {string} props.fromDate - The start date for filtering the chart data (ISO 8601 format).
  * @param {string} props.toDate - The end date for filtering the chart data (ISO 8601 format).
+ * @param {string} props.defaultSize - The height of the chart.
  * @param {Function} props.onSymbolClick - Callback function triggered when a symbol is clicked.
  * @returns {JSX.Element} A React element that renders the stock chart and related UI.
  */
-const Chart = ({ symbolsDetails, loading, fromDate, toDate, onSymbolClick }) => {
+const Chart = ({ symbolsDetails, loading = false, fromDate, toDate, defaultSize = "mid", defaultType = "candles", onSymbolClick = () => {} }) => {
     const chartContainerRef = useRef(null)
     const chartRef = useRef(null)
     const toolTipRefs = useRef([])
     const legendContainerRef = useRef(null)
     const legendRefs = useRef([])
     const { mode: theme } = useColorScheme()
-    const [chartSize, setChartSize] = useState("mid")
+    const [chartSize, setChartSize] = useState(defaultSize)
+    const [chartType, setChartType] = useState(defaultType)
 
     const seriesFormatted = useFormattedSeries(symbolsDetails, formatter)
 
@@ -98,10 +101,11 @@ const Chart = ({ symbolsDetails, loading, fromDate, toDate, onSymbolClick }) => 
         removeOldLegend(legendRefs) // Remove the created elements, before we clear them from legendRefs
 
         // It works, but it's not needed for now
-        // const candlestickSeries = chartRef.current.addCandlestickSeries()
-        // candlestickSeries.setData(seriesData[0])
-        // seriesRefs.push({ seriesIndex: 0, series: candlestickSeries })
-        if (seriesData.length > 0) {
+        if (seriesData.length === 1 && chartType === "candles") {
+            const candlestickSeries = chartRef.current.addCandlestickSeries()
+            candlestickSeries.setData(seriesData[0])
+            seriesRefs.push({ seriesIndex: 0, series: candlestickSeries })
+        } else if (seriesData.length > 0) {
             seriesData.forEach((symbol, index) => {
                 const symbolName = symbolsDetails[index].metaData.symbol
 
@@ -135,7 +139,7 @@ const Chart = ({ symbolsDetails, loading, fromDate, toDate, onSymbolClick }) => 
                 chartRef.current.removeSeries(seriesRef.series)
             })
         }
-    }, [seriesData, loading, symbolsDetails])
+    }, [seriesData, loading, chartType, symbolsDetails])
 
     // It has to be at the bottom, so that is the last useEffect, thus controlling the loading
     useEffect(() => {
@@ -148,9 +152,20 @@ const Chart = ({ symbolsDetails, loading, fromDate, toDate, onSymbolClick }) => 
         setChartSize(size)
     }, [])
 
+    const handleChartTypeChange = useCallback((type) => {
+        setChartType(type)
+    }, [])
+
     return (
         <Box sx={{ width: "100%" }}>
-            <ChartHeader symbolsDetails={symbolsDetails} onChipClick={onSymbolClick} chartSize={chartSize} onChartSizeClick={handleChartSizeChange} />
+            <ChartHeader
+                symbolsDetails={symbolsDetails}
+                onChipClick={onSymbolClick}
+                chartType={chartType}
+                chartSize={chartSize}
+                onChartSizeClick={handleChartSizeChange}
+                onChartTypeClick={handleChartTypeChange}
+            />
             <Paper sx={{ width: "100%", mb: 2, position: "relative" }}>
                 <div ref={chartContainerRef} style={{ width: "100%", height: "fit-content" }} />
             </Paper>
@@ -163,6 +178,8 @@ Chart.propTypes = {
     loading: PropTypes.bool,
     fromDate: PropTypes.string,
     toDate: PropTypes.string,
+    defaultType: PropTypes.oneOf(chartTypeButtonsOptions),
+    defaultSize: PropTypes.oneOf(chartSizeButtonsOptions),
     onSymbolClick: PropTypes.func,
 }
 

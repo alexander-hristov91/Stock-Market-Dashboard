@@ -5,15 +5,14 @@ import { objectKeysFormatter } from "./objectKeysFormatter"
 /**
  * Accepts the response from alpha vantage and converts the odd "1. symbol" props to "symbol"
  */
-export const symbolDataFormatter = (symbolData, interval) => {
+export const symbolDataFormatter = (symbolData, intervalString, frequency) => {
     const copy = _.cloneDeep(symbolData)
     const formattedData = {}
-
     formattedData.metaData = objectKeysFormatter([copy["Meta Data"]])[0]
 
-    formattedData.data = Object.keys(copy[interval])
+    formattedData.data = Object.keys(copy[intervalString])
         .map((timeStamp) => {
-            const formattedInfo = objectKeysFormatter([copy[interval][timeStamp]])[0]
+            const formattedInfo = objectKeysFormatter([copy[intervalString][timeStamp]])[0]
             return {
                 timeStamp,
                 ...formattedInfo,
@@ -23,6 +22,7 @@ export const symbolDataFormatter = (symbolData, interval) => {
 
     formattedData.metaData.maxDate = formattedData.data[formattedData.data.length - 1].timeStamp
     formattedData.metaData.minDate = formattedData.data[0].timeStamp
+    formattedData.metaData.frequency = frequency
 
     return formattedData
 }

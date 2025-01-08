@@ -1,3 +1,4 @@
+import { isRejectedWithValue } from "@reduxjs/toolkit"
 import { ERROR_TYPE } from "../app/constants"
 import { openModal } from "../components/AppModal/appModalSlice"
 
@@ -19,6 +20,11 @@ const errorMiddleware =
                         navigateOnClose: "/home",
                     }),
                 )
+            }
+
+            if (isRejectedWithValue(action)) {
+                const message = "data" in action.error ? action.error.data.message : action.error.message
+                console.log("message", message)
             }
 
             return next(action)
