@@ -9,7 +9,7 @@ import "./App.css"
 import { store } from "./app/store"
 import { auth } from "./config/firebase-config"
 import Routes from "./Routes/Routes"
-import { getUserData } from "./services/users.service"
+import { getUserDataForProfile } from "./services/users.service"
 import { AppContext } from "./state/app.context"
 import theme from "./theme"
 
@@ -33,7 +33,7 @@ function App() {
         if (!appState.user.uid) return
         if (appState.user === user) return
 
-        getUserData(appState.user.uid).then((data) => {
+        getUserDataForProfile(appState.user.uid).then((data) => {
             const userData = data[Object.keys(data)[0]]
             setAppState({ ...appState, userData })
         })

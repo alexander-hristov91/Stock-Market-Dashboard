@@ -27,9 +27,15 @@ export const createUserHandle = async (handle, uid, email) => {
     await set(ref(db, `users/${handle}`), user)
 }
 
-export const getUserData = async (uid) => {
+export const getUserDataForProfile = async (uid) => {
     const snapshot = await get(query(ref(db, "users"), orderByChild("uid"), equalTo(uid)))
     return snapshot.val()
+}
+
+export const getUserDataForHeader = async (uid) => {
+    const snapshot = await get(query(ref(db, "users"), orderByChild("uid"), equalTo(uid)))
+    const data = snapshot.val()
+    return data ? Object.values(data)[0] : null // Return the first user object
 }
 
 export const updateUserData = async (uid, userData) => {

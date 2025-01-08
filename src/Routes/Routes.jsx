@@ -19,7 +19,11 @@ const Routes = () => {
                 children: [
                     {
                         index: true,
-                        element: <Login />,
+                        element: (
+                            <ProtectedRoute>
+                                <Home />
+                            </ProtectedRoute>
+                        ),
                     },
                     {
                         path: "login",
@@ -37,14 +41,14 @@ const Routes = () => {
                             </ProtectedRoute>
                         ),
                     },
-                    // {
-                    //     path: "logo",
-                    //     element: (
-                    //         <ProtectedRoute>
-                    //             <Home />
-                    //         </ProtectedRoute>
-                    //     ),
-                    // },
+                    {
+                        path: "logo",
+                        element: (
+                            <ProtectedRoute>
+                                <Home />
+                            </ProtectedRoute>
+                        ),
+                    },
                     {
                         path: "symbolDetails/:symbol",
                         element: (

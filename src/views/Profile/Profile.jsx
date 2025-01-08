@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react"
 import { AppContext } from "../../state/app.context"
-import { getUserData, updateUserData } from "../../services/users.service"
+import { getUserDataForProfile, updateUserData } from "../../services/users.service"
 import { logoutUser } from "../../services/auth.service"
 import { useNavigate } from "react-router-dom"
 
@@ -23,7 +23,7 @@ const Profile = () => {
     useEffect(() => {
         if (user) {
             const fetchData = async () => {
-                const data = await getUserData(user.uid)
+                const data = await getUserDataForProfile(user.uid)
                 const userData = data ? data[user.uid] : null
                 setProfileData(userData)
                 setFormData({
@@ -59,7 +59,7 @@ const Profile = () => {
             setAppState((prevState) => ({
                 ...prevState,
                 userData: updatedData,
-            })) // Update the AppContext with the updated avatar
+            }))
             setIsEditing(false) // Exit edit mode
         } catch (error) {
             console.error("Error updating profile:", error)
@@ -70,11 +70,43 @@ const Profile = () => {
         return <div>Loading...</div>
     }
 
+    console.log("AppContext userData:", userData)
+
     return (
         <div>
             <h1>{profileData.username}&apos;s Profile</h1>
-            {/* {user && <button onClick={logout}>LogOut</button>} */}
-            <img src={profileData.avatar || "https://via.placeholder.com/150"} alt="Avatar" style={{ width: "150px", height: "150px", borderRadius: "50%" }} />
+            {/* Avatar section */}
+            <div style={{ textAlign: "center", marginBottom: "20px" }}>
+                {profileData.avatar ? (
+                    <img
+                        src={profileData.avatar}
+                        alt="Avatar"
+                        style={{
+                            width: "150px",
+                            height: "150px",
+                            borderRadius: "50%",
+                            objectFit: "cover",
+                            border: "2px solid #ccc",
+                        }}
+                    />
+                ) : (
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                        <img
+                            src="https://via.placeholder.com/150"
+                            alt="Placeholder Avatar"
+                            style={{
+                                width: "150px",
+                                height: "150px",
+                                borderRadius: "50%",
+                                objectFit: "cover",
+                                border: "2px dashed #ccc",
+                            }}
+                        />
+                        <p style={{ color: "#888", fontStyle: "italic", marginTop: "10px" }}>You can add a profile picture through Edit Profile to personalize your account.</p>
+                    </div>
+                )}
+            </div>
+
             {isEditing ? (
                 <form onSubmit={handleSubmit}>
                     <div>
@@ -91,7 +123,7 @@ const Profile = () => {
                     </div>
                     <div>
                         <label>Avatar URL:</label>
-                        <input type="text" name="avatar" value={formData.avatar} onChange={handleChange} />
+                        <input type="text" name="avatar" value={formData.avatar} onChange={handleChange} placeholder="Enter a valid image URL" />
                     </div>
                     <button type="submit">Save</button>
                 </form>

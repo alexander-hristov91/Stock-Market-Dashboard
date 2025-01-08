@@ -5,7 +5,7 @@ import { useAppSelector } from "../../app/hooks"
 import { selectGetSymbolsDataErrors } from "../../shared/dataSlice"
 import { AppContext } from "../../state/app.context"
 import ButtonControl from "./ButtonControl"
-import { getUserData, updateUserFavorites } from "../../services/users.service"
+import { getUserDataForProfile, updateUserFavorites } from "../../services/users.service"
 import CircularProgress from "@mui/material/CircularProgress" // Import the CircularProgress for loading
 
 const ButtonControls = ({ selectedSymbols }) => {
@@ -17,7 +17,7 @@ const ButtonControls = ({ selectedSymbols }) => {
         if (user) {
             const fetchData = async () => {
                 setLoading(true) // Start loading
-                const data = await getUserData(user.uid)
+                const data = await getUserDataForProfile(user.uid)
                 const userData = data ? data[user.uid] : null
 
                 // Ensure favorites is always defined, default to empty array if not

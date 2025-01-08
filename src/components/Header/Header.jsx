@@ -1,18 +1,48 @@
-import React, { useState, useCallback, useContext } from "react"
+import React, { useState, useCallback, useContext, useEffect } from "react"
 import LightModeIcon from "@mui/icons-material/LightMode"
 import NightsStayIcon from "@mui/icons-material/NightsStay"
-import { AppBar, IconButton, useColorScheme, Menu, MenuItem, Button } from "@mui/material"
-import { NavLink, useNavigate } from "react-router-dom"
+import { AppBar, IconButton, useColorScheme, Menu, MenuItem, Avatar } from "@mui/material"
+import { NavLink, useNavigate, useLocation, Link } from "react-router-dom"
 import { logoutUser } from "../../services/auth.service"
 import { AppContext } from "../../state/app.context"
-import Avatar from "@mui/material/Avatar"
+import { getUserDataForHeader } from "../../services/users.service"
+// import { getUserData } from "../../services/user.service"; // Import your getUserData function
 
 const Header = () => {
     const { user, userData, setAppState } = useContext(AppContext)
     const { mode, setMode } = useColorScheme()
     const navigate = useNavigate()
+    const location = useLocation() // To check the current route
 
     const [anchorEl, setAnchorEl] = useState(null) // State for the dropdown menu
+    const [loadingUserData, setLoadingUserData] = useState(true) // Loading state for user data
+
+    const [localUserData, setLocalUserData] = useState(userData)
+
+    useEffect(() => {
+        setLocalUserData(userData)
+    }, [userData])
+
+    useEffect(() => {
+        if (user && !userData) {
+            // Fetch user data if user exists and userData is not yet loaded
+            const fetchUserData = async () => {
+                try {
+                    const data = await getUserDataForHeader(user.uid)
+                    setAppState({ user, userData: data })
+                    console.log("Fetched userData:", data)
+                } catch (error) {
+                    console.error("Error fetching user data:", error)
+                } finally {
+                    setLoadingUserData(false) // Mark loading as complete
+                }
+            }
+
+            fetchUserData()
+        } else {
+            setLoadingUserData(false) // No user or userData already loaded
+        }
+    }, [user, userData, setAppState])
 
     const logout = async () => {
         await logoutUser()
@@ -32,6 +62,12 @@ const Header = () => {
         setAnchorEl(null)
     }
 
+    const isProfileActive = location.pathname === "/profile" // Check if the current route is /profile
+
+    if (loadingUserData) {
+        return <div>Loading...</div> // Add a loading state while user data is being fetched
+    }
+    console.log("Header rendering - userData:", userData)
     return (
         <AppBar
             position="sticky"
@@ -43,18 +79,38 @@ const Header = () => {
                 minWidth: "100vw",
             }}
         >
-            <NavLink
-                to="/home"
-                end
-                style={({ isActive }) => ({
-                    color: isActive ? "#ffffff" : "#cccccc",
-                    fontWeight: isActive ? "bold" : "normal",
-                    padding: "0.5rem",
-                })}
-            >
-                <h4>Stock Market Dashboard</h4>
-                <h6>Where stocks meet interactivity.</h6>
-            </NavLink>
+            <Link to="/home">
+                <div
+                    style={{
+                        textAlign: "center",
+                        margin: "0.5rem",
+                        color: "#ffffff",
+                        fontFamily: "'Roboto', sans-serif",
+                    }}
+                >
+                    <h4
+                        style={{
+                            fontSize: "1.5rem",
+                            fontWeight: "bold",
+                            letterSpacing: "2px",
+                            margin: "0",
+                        }}
+                    >
+                        Stock Market Dashboard
+                    </h4>
+                    <h6
+                        style={{
+                            fontSize: "1rem",
+                            fontWeight: "lighter",
+                            margin: "0",
+                            color: "#cccccc",
+                            letterSpacing: "1px",
+                        }}
+                    >
+                        Where stocks meet interactivity.
+                    </h6>
+                </div>
+            </Link>
             <nav>
                 <NavLink
                     to="/home"
@@ -62,7 +118,7 @@ const Header = () => {
                     style={({ isActive }) => ({
                         color: isActive ? "#ffffff" : "#cccccc",
                         fontWeight: isActive ? "bold" : "normal",
-                        textDecoration: isActive ? "underline" : "none",
+                        textDecoration: isActive ? "underline" : "none", // underline when active
                         padding: "0.5rem",
                     })}
                 >
@@ -76,7 +132,7 @@ const Header = () => {
                             style={({ isActive }) => ({
                                 color: isActive ? "#ffffff" : "#cccccc",
                                 fontWeight: isActive ? "bold" : "normal",
-                                textDecoration: isActive ? "underline" : "none",
+                                textDecoration: isActive ? "underline" : "none", // underline when active
                                 padding: "0.5rem",
                             })}
                         >
@@ -84,54 +140,40 @@ const Header = () => {
                         </NavLink>
                         <br />
                         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                            {/* Profile Button with Dropdown */}
-                            <Button onClick={handleMenuClick} variant="text" color="inherit" sx={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                                {/* <Avatar
-                                    src={userData?.avatar || "https://via.placeholder.com/40"}
-                                    alt="User Avatar"
-                                    sx={{ width: 40, height: 40 }}
-                                /> */}
-                                <span>Profile</span>
-                            </Button>
-                            {/* Dropdown Menu */}
+                            <div
+                                style={{
+                                    color: isProfileActive ? "#ffffff" : "#cccccc", // Match active state
+                                    fontWeight: isProfileActive ? "bold" : "normal",
+                                    textDecoration: isProfileActive ? "underline" : "none", // underline when active
+                                    padding: "0.5rem",
+                                    cursor: "pointer",
+                                }}
+                                onClick={handleMenuClick} // Open the dropdown menu
+                            >
+                                Profile
+                            </div>
                             <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
-                                <MenuItem onClick={() => navigate("/profile")}>Edit Profile</MenuItem>
-                                <MenuItem onClick={logout}>LogOut</MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        navigate("/profile") // Navigate to profile
+                                        handleMenuClose()
+                                    }}
+                                >
+                                    Edit Profile
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        logout()
+                                        handleMenuClose()
+                                    }}
+                                >
+                                    LogOut
+                                </MenuItem>
                             </Menu>
-                            <Avatar src={userData?.avatar || "https://via.placeholder.com/40"} alt="User Avatar" sx={{ width: 40, height: 40 }} />
+                            <Avatar src={localUserData?.avatar || ""} alt="User Avatar" sx={{ width: 40, height: 40 }} />
                         </div>
                     </>
                 )}
-                <br />
-                {!user && (
-                    <NavLink
-                        to="/login"
-                        style={({ isActive }) => ({
-                            color: isActive ? "#ffffff" : "#cccccc",
-                            fontWeight: isActive ? "bold" : "normal",
-                            textDecoration: isActive ? "underline" : "none",
-                            padding: "0.5rem",
-                        })}
-                    >
-                        Login
-                    </NavLink>
-                )}
-                <br />
-                {!user && (
-                    <NavLink
-                        to="/register"
-                        style={({ isActive }) => ({
-                            color: isActive ? "#ffffff" : "#cccccc",
-                            fontWeight: isActive ? "bold" : "normal",
-                            textDecoration: isActive ? "underline" : "none",
-                            padding: "0.5rem",
-                        })}
-                    >
-                        Register
-                    </NavLink>
-                )}
-                <br />
-                {/* {user && <button onClick={logout}>LogOut</button>} */}
                 <IconButton sx={{ border: "1px solid white", borderRadius: "5px" }} onClick={changeThemeHandler}>
                     {mode === "light" ? <NightsStayIcon htmlColor="white" /> : <LightModeIcon htmlColor="white" />}
                 </IconButton>
