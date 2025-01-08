@@ -5,7 +5,7 @@ import { useAppSelector } from "../../app/hooks"
 import { selectGetSymbolsDataErrors } from "../../shared/dataSlice"
 import { AppContext } from "../../state/app.context"
 import ButtonControl from "./ButtonControl"
-import { getUserDataForProfile, updateUserFavorites } from "../../services/users.service"
+import { getUserDataForProfile, updateUserFavorites, updateUserWallet } from "../../services/users.service"
 import CircularProgress from "@mui/material/CircularProgress" // Import the CircularProgress for loading
 
 const ButtonControls = ({ selectedSymbols }) => {
@@ -24,6 +24,7 @@ const ButtonControls = ({ selectedSymbols }) => {
                 setProfileData({
                     ...userData,
                     favorites: userData ? userData.favorites || [] : [],
+                    wallet: userData?.wallet || [],
                 })
 
                 setLoading(false) // Stop loading once data is fetched
@@ -79,6 +80,36 @@ const ButtonControls = ({ selectedSymbols }) => {
         }
     }
 
+    const handleWalletClick = async () => {
+        if (loading) return // Prevent actions while loading
+
+        const stockSymbol = selectedSymbols[0]
+
+        const timestamp = new Date().toISOString() // Get the current time
+        const updatedWallet = [...profileData.wallet, { stock: stockSymbol, addedAt: timestamp }] // Add stock to wallet
+        alert(`${stockSymbol} added to wallet!`)
+
+        // Update local state immediately to reflect changes
+        setProfileData((prevState) => ({
+            ...prevState,
+            wallet: updatedWallet,
+        }))
+
+        try {
+            // Update Firebase with the updated wallet list
+            await updateUserWallet(user.uid, updatedWallet)
+
+            // Update local state in AppContext to reflect changes
+            setAppState((prevState) => ({
+                ...prevState,
+                user: { ...prevState.user, wallet: updatedWallet },
+            }))
+        } catch (error) {
+            console.error(error)
+            alert("Failed to update wallet.")
+        }
+    }
+
     // Dynamically set the button text based on whether the stock is a favorite or not
     const stockSymbol = selectedSymbols[0]
     const isFavorite = profileData && profileData.favorites && profileData.favorites.some((item) => item.stock === stockSymbol)
@@ -97,6 +128,13 @@ const ButtonControls = ({ selectedSymbols }) => {
                 text={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
                 errorText="Error adding/removing"
                 onClick={handleFavoritesClick}
+                disabled={isButtonDisabled} // Disable button when multiple stocks are selected
+            />
+            <ButtonControl
+                // text={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+                text={"Add to wallet"}
+                errorText="Error adding/removing"
+                onClick={handleWalletClick}
                 disabled={isButtonDisabled} // Disable button when multiple stocks are selected
             />
         </Box>

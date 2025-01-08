@@ -139,6 +139,18 @@ const Header = () => {
                             Favorites
                         </NavLink>
                         <br />
+                        <NavLink
+                            to="/wallet"
+                            style={({ isActive }) => ({
+                                color: isActive ? "#ffffff" : "#cccccc",
+                                fontWeight: isActive ? "bold" : "normal",
+                                textDecoration: isActive ? "underline" : "none", // underline when active
+                                padding: "0.5rem",
+                            })}
+                        >
+                            Wallet
+                        </NavLink>
+                        <br />
                         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                             <div
                                 style={{

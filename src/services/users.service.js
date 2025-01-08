@@ -16,6 +16,7 @@ export const createUserProfile = async (username, firstname, lastname, uid, emai
         uid,
         createdOn: new Date().toString(),
         favorites: [],
+        wallet: [],
     }
 
     // Store the user profile under the 'users' node
@@ -47,6 +48,11 @@ export const updateUserData = async (uid, userData) => {
 export const updateUserFavorites = async (uid, favorites) => {
     const userRef = ref(db, `users/${uid}`)
     await update(userRef, { favorites })
+}
+
+export const updateUserWallet = async (uid, wallet) => {
+    const userRef = ref(db, `users/${uid}`)
+    await update(userRef, { wallet })
 }
 
 export const fetchUserData = async (uid) => {

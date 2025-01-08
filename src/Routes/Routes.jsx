@@ -8,6 +8,7 @@ import NotFound from "./NotFound"
 import ProtectedRoute from "./ProtectedRoute"
 import Profile from "../views/Profile/Profile"
 import Favorites from "../components/Favorites/Favorites"
+import Wallet from "../components/Wallet/Wallet"
 
 const Routes = () => {
     const router = createBrowserRouter(
@@ -62,6 +63,14 @@ const Routes = () => {
                         element: (
                             <ProtectedRoute>
                                 <Favorites />
+                            </ProtectedRoute>
+                        ),
+                    },
+                    {
+                        path: "wallet",
+                        element: (
+                            <ProtectedRoute>
+                                <Wallet />
                             </ProtectedRoute>
                         ),
                     },
