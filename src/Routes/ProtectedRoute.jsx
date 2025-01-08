@@ -8,9 +8,12 @@ const ProtectedRoute = ({ children }) => {
     if (!user) {
         return (
             <div>
-                <h2>You must be logged in to view this page.</h2>
+                <h2>You must be logged in to use this app.</h2>
                 <p>
                     Please <a href="/login">log in</a> to continue.
+                </p>
+                <p>
+                    If you don&apos;t have an account, please <a href="/register">register</a> to use the app.
                 </p>
             </div>
         )

@@ -1,33 +1,46 @@
 import React, { useContext, useEffect, useState } from "react"
 import { AppContext } from "../../state/app.context"
-import { getUserData, updateUserData } from "../../services/users.service" // Add the update function
+import { getUserDataForProfile, updateUserData } from "../../services/users.service"
+import { logoutUser } from "../../services/auth.service"
+import { useNavigate } from "react-router-dom"
 
 const Profile = () => {
-    const { user, userData } = useContext(AppContext)
+    const { user, userData, setAppState } = useContext(AppContext)
     const [profileData, setProfileData] = useState(null)
-    const [isEditing, setIsEditing] = useState(false) // State to toggle edit mode
+    const [isEditing, setIsEditing] = useState(false)
     const [formData, setFormData] = useState({
         username: "",
         firstname: "",
         lastname: "",
+        avatar: "",
     })
-
+    const navigate = useNavigate()
+    const logout = async () => {
+        await logoutUser()
+        setAppState({ user: null, userData: null })
+        navigate("/login")
+    }
     useEffect(() => {
         if (user) {
-            // Fetch user data from Firebase when the component mounts
             const fetchData = async () => {
-                const data = await getUserData(user.uid)
+                const data = await getUserDataForProfile(user.uid)
                 const userData = data ? data[user.uid] : null
                 setProfileData(userData)
                 setFormData({
-                    username: data.username,
-                    firstname: data.firstname,
-                    lastname: data.lastname,
+                    username: userData?.username || "",
+                    firstname: userData?.firstname || "",
+                    lastname: userData?.lastname || "",
+                    avatar: userData?.avatar || "",
                 })
+                // Update AppContext with the latest user data
+                setAppState((prevState) => ({
+                    ...prevState,
+                    userData: userData,
+                }))
             }
             fetchData()
         }
-    }, [user])
+    }, [user, setAppState])
 
     const handleChange = (e) => {
         const { name, value } = e.target
@@ -40,10 +53,13 @@ const Profile = () => {
     const handleSubmit = async (e) => {
         e.preventDefault()
         try {
-            await updateUserData(user.uid, formData) // Use user.uid to update the correct profile
-            // Re-fetch the data after updating
-            const updatedData = await getUserData(user.uid)
-            setProfileData(updatedData) // Update the displayed profile data
+            const updatedData = { ...formData }
+            await updateUserData(user.uid, updatedData)
+            setProfileData(updatedData) // Update displayed profile data
+            setAppState((prevState) => ({
+                ...prevState,
+                userData: updatedData,
+            }))
             setIsEditing(false) // Exit edit mode
         } catch (error) {
             console.error("Error updating profile:", error)
@@ -54,9 +70,42 @@ const Profile = () => {
         return <div>Loading...</div>
     }
 
+    console.log("AppContext userData:", userData)
+
     return (
         <div>
             <h1>{profileData.username}&apos;s Profile</h1>
+            {/* Avatar section */}
+            <div style={{ textAlign: "center", marginBottom: "20px" }}>
+                {profileData.avatar ? (
+                    <img
+                        src={profileData.avatar}
+                        alt="Avatar"
+                        style={{
+                            width: "150px",
+                            height: "150px",
+                            borderRadius: "50%",
+                            objectFit: "cover",
+                            border: "2px solid #ccc",
+                        }}
+                    />
+                ) : (
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                        <img
+                            src="https://via.placeholder.com/150"
+                            alt="Placeholder Avatar"
+                            style={{
+                                width: "150px",
+                                height: "150px",
+                                borderRadius: "50%",
+                                objectFit: "cover",
+                                border: "2px dashed #ccc",
+                            }}
+                        />
+                        <p style={{ color: "#888", fontStyle: "italic", marginTop: "10px" }}>You can add a profile picture through Edit Profile to personalize your account.</p>
+                    </div>
+                )}
+            </div>
 
             {isEditing ? (
                 <form onSubmit={handleSubmit}>
@@ -71,6 +120,10 @@ const Profile = () => {
                     <div>
                         <label>Last Name:</label>
                         <input type="text" name="lastname" value={formData.lastname} onChange={handleChange} />
+                    </div>
+                    <div>
+                        <label>Avatar URL:</label>
+                        <input type="text" name="avatar" value={formData.avatar} onChange={handleChange} placeholder="Enter a valid image URL" />
                     </div>
                     <button type="submit">Save</button>
                 </form>

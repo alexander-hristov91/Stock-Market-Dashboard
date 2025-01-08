@@ -16,6 +16,7 @@ export const createUserProfile = async (username, firstname, lastname, uid, emai
         uid,
         createdOn: new Date().toString(),
         favorites: [],
+        wallet: [],
     }
 
     // Store the user profile under the 'users' node
@@ -27,23 +28,31 @@ export const createUserHandle = async (handle, uid, email) => {
     await set(ref(db, `users/${handle}`), user)
 }
 
-export const getUserData = async (uid) => {
+export const getUserDataForProfile = async (uid) => {
     const snapshot = await get(query(ref(db, "users"), orderByChild("uid"), equalTo(uid)))
     return snapshot.val()
 }
 
+export const getUserDataForHeader = async (uid) => {
+    const snapshot = await get(query(ref(db, "users"), orderByChild("uid"), equalTo(uid)))
+    const data = snapshot.val()
+    return data ? Object.values(data)[0] : null // Return the first user object
+}
+
 export const updateUserData = async (uid, userData) => {
-    const userRef = ref(db, `users/${uid}`) // Update the path based on the username
-    await update(userRef, {
-        username: userData.username,
-        firstname: userData.firstname,
-        lastname: userData.lastname,
-    })
+    const db = getDatabase() // Adjust for Firestore if using Firestore
+    const userRef = ref(db, `users/${uid}`)
+    await update(userRef, userData)
 }
 
 export const updateUserFavorites = async (uid, favorites) => {
     const userRef = ref(db, `users/${uid}`)
     await update(userRef, { favorites })
+}
+
+export const updateUserWallet = async (uid, wallet) => {
+    const userRef = ref(db, `users/${uid}`)
+    await update(userRef, { wallet })
 }
 
 export const fetchUserData = async (uid) => {
