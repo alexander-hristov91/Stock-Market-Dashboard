@@ -1,24 +1,105 @@
 // Need to use the React-specific entry point to import `createApi`
 import { createApi } from "@reduxjs/toolkit/query/react"
 import axios from "axios"
+import _ from "lodash"
 import { ALEX_SECRET_KEY } from "../../config"
-import { isSearchInputValid } from "./validations"
+import { objectKeysFormatter } from "../utils/objectKeysFormatter"
+import { isAPIFrequencyValid, isSearchInputValid, isSymbolValid } from "./validations"
+
+import { ERROR_TYPE, FREQUENCIES, FUNCTIONS, TIME_SERIES } from "../app/constants"
+import searchResults from "../app/SavedData/Search/searchResults.json"
+import { symbolDataFormatter } from "../utils/symbolDataFormatter"
+
+import * as M_A from "../app/SavedData/TIME_SERIES_MONTHLY/A.json"
+import * as M_AAPL from "../app/SavedData/TIME_SERIES_MONTHLY/AAPL.json"
+import * as M_BA from "../app/SavedData/TIME_SERIES_MONTHLY/BA.json"
+import * as M_IBM from "../app/SavedData/TIME_SERIES_MONTHLY/IBM.json"
+import * as M_SAIC from "../app/SavedData/TIME_SERIES_MONTHLY/SAIC.json"
+
+import * as W_A from "../app/SavedData/TIME_SERIES_WEEKLY/A.json"
+import * as W_AAPL from "../app/SavedData/TIME_SERIES_WEEKLY/AAPL.json"
+import * as W_BA from "../app/SavedData/TIME_SERIES_WEEKLY/BA.json"
+import * as W_IBM from "../app/SavedData/TIME_SERIES_WEEKLY/IBM.json"
+import * as W_SAIC from "../app/SavedData/TIME_SERIES_WEEKLY/SAIC.json"
+
+import * as D_A from "../app/SavedData/TIME_SERIES_DAILY/A.json"
+import * as D_AAPL from "../app/SavedData/TIME_SERIES_DAILY/AAPL.json"
+import * as D_BA from "../app/SavedData/TIME_SERIES_DAILY/BA.json"
+import * as D_IBM from "../app/SavedData/TIME_SERIES_DAILY/IBM.json"
+import * as D_SAIC from "../app/SavedData/TIME_SERIES_DAILY/SAIC.json"
+
+const fakeData = true
+const fakeError = false
+
+const getFakeData = (symbol, frequency) => {
+    let response = ""
+    if (frequency === FREQUENCIES.MONTHLY) {
+        if (symbol === "IBM") response = M_IBM.default
+        if (symbol === "AAPL") response = M_AAPL.default
+        if (symbol === "A") response = M_A.default
+        if (symbol === "BA") response = M_BA.default
+        if (symbol === "SAIC") response = M_SAIC.default
+    }
+    if (frequency === FREQUENCIES.WEEKLY) {
+        if (symbol === "IBM") response = W_IBM.default
+        if (symbol === "AAPL") response = W_AAPL.default
+        if (symbol === "A") response = W_A.default
+        if (symbol === "BA") response = W_BA.default
+        if (symbol === "SAIC") response = W_SAIC.default
+    }
+    if (frequency === FREQUENCIES.DAILY) {
+        if (symbol === "IBM") response = D_IBM.default
+        if (symbol === "AAPL") response = D_AAPL.default
+        if (symbol === "A") response = D_A.default
+        if (symbol === "BA") response = D_BA.default
+        if (symbol === "SAIC") response = D_SAIC.default
+    }
+
+    return response
+}
+
+// Simulating filtering, remove this block when using a real API
+const filterStocks = (data, filterValue) => {
+    const filterData = _.cloneDeep(data)
+    const filteredData = filterData.filter((stock) => {
+        const stockUpperSymbol = stock.symbol.toUpperCase()
+        const valueUpper = filterValue.toUpperCase()
+        return stockUpperSymbol.includes(valueUpper)
+    })
+    return filteredData
+}
 
 const BASE_URL = "https://www.alphavantage.co/query"
 const FAKE_BASE_URL = "https://www.example.com/"
 const secretKey = ALEX_SECRET_KEY
 
+let USED_URL = BASE_URL
+if (fakeData) {
+    USED_URL = FAKE_BASE_URL
+}
+
 /**
  * A custom base query created mostly for the error handling reason
  */
+const getErrorKey = (params) => Object.values(params).join("/")
 const axiosBaseQuery =
     ({ baseUrl } = { baseUrl: "" }) =>
     async (queryReturn) => {
-        const { url, method, data, params, headers, error } = queryReturn
-
-        if (error) return { error, meta: queryReturn }
-
         try {
+            // For fake responses
+            // if (1 == 1) throw new Error("axiosBaseQuery failed")
+
+            // For fake responses
+            if (fakeData && !fakeError) return { data: [] }
+            if (fakeError) return { error: queryReturn }
+
+            const { url, method, data, params, headers, error } = queryReturn
+            // Allows for 'listening' for that error.
+            const key = getErrorKey(params)
+
+            // If the endpoint is called with invalid params
+            if (error) return { error: { key, error, meta: queryReturn } }
+
             const result = await axios({
                 url: baseUrl + url,
                 method,
@@ -26,22 +107,23 @@ const axiosBaseQuery =
                 params,
                 headers,
             })
+
             // Error places and keys are not consistent, so checking for the expected data is easier
             // url params do not have to be with specific names. It will return error some times, some times not.
             // Even apiKey does not need to be correct every time.
             if (result.data["Meta Data"] || result.data["bestMatches"]) {
                 return { data: result.data }
             } else {
+                // To get the error message regardless of object key name
+                const message = typeof result.data === "string" ? result.data : Object.values(result.data)[0]
+
+                const error = { key, type: ERROR_TYPE.PARTIAL, message: message, params: params }
+
                 // alphavantage always returns 200, so the error have to be passed from here
-                return { error: result.data }
+                return { error }
             }
         } catch ({ response, message }) {
-            return {
-                error: {
-                    status: response?.status,
-                    data: response?.data || message,
-                },
-            }
+            throw new Error(ERROR_TYPE.CRITICAL)
         }
     }
 
@@ -49,58 +131,99 @@ const axiosBaseQuery =
  * Not done - will redo the dataSlice + dataAPI to test if the data management and memoization will be easier or not
  */
 export const dataApiSlice = createApi({
-    baseQuery: axiosBaseQuery({ baseUrl: FAKE_BASE_URL }),
+    baseQuery: axiosBaseQuery({ baseUrl: USED_URL }),
     reducerPath: "dataApi",
-    // Tag types are used for caching and invalidation.
     tagTypes: ["searchedSymbols", "symbolsData"],
     endpoints: (build) => ({
-        // Supply generics for the return type (in this case `QuotesApiResponse`)
-        // and the expected query argument. If there is no argument, use `void`
-        // for the argument type instead.
         searchSymbols: build.query({
-            // First
-            async onCacheEntryAdded(params, { dispatch, getState, extra, requestId, cacheEntryRemoved, cacheDataLoaded, getCacheEntry, updateCachedData }) {
-                console.log("onCacheEntryAdded")
-                // console.log("params", params)
-                // console.log("requestId", requestId)
-            },
-            // Second
-            async onQueryStarted(params, { dispatch, getState, extra, requestId, queryFulfilled, getCacheEntry, updateCachedData }) {
-                console.log("onQueryStarted")
-                // console.log("params", params)
-                // console.log("requestId", requestId)
-                // const test = await queryFulfilled
-            },
-            // Third
             query: (keywords) => {
                 if (!isSearchInputValid(keywords)) return { error: "Invalid search input", params: keywords }
-                return { url: `?function=SYMBOL_SEARCH&keywords=${keywords.toUpperCase()}&apikey=${secretKey}`, params: { keywords } }
+                const params = { function: "SYMBOL_SEARCH", keywords }
+                return { url: `?function=SYMBOL_SEARCH&keywords=${keywords.toUpperCase()}&apikey=${secretKey}`, params: params }
             },
 
             // Fourth if not error
-            // alphavantage always returns 200, so the error is here
-            transformResponse: (response) => {
-                console.log("transformResponse")
-                console.log("response", response)
-                if (response.bestMatches) {
-                    return response.bestMatches
+            transformResponse: (response, meta, arg) => {
+                try {
+                    // For testing critical errors
+                    // if (1 == 1) throw new Error("searchSymbols failed")
+
+                    if (fakeData) {
+                        response = searchResults
+                    }
+
+                    const formattedData = objectKeysFormatter(response.bestMatches)
+
+                    let data = formattedData
+                    if (fakeData) {
+                        // Simulating filtering, remove this block when using a real API
+                        data = filterStocks(formattedData, arg)
+                    }
+                    return data
+                } catch (error) {
+                    // Name the error, so we can consistently listen for it in errorMiddleware
+                    throw new Error(ERROR_TYPE.CRITICAL)
                 }
-                return response.bestMatches
             },
 
-            // Fourth if not success
-            transformErrorResponse: (response, meta, params) => {
-                console.log("transformErrorResponse")
-                console.log("response", response)
-                // const message = typeof response.data === "string" ? response.data : Object.values(response.data)[0]
-                return response.error
+            transformErrorResponse: (error, meta, params) => {
+                if (fakeError) {
+                    const { params } = error
+                    return {
+                        severity: "warning",
+                        key: getErrorKey(error),
+                        type: ERROR_TYPE.PARTIAL,
+                        message: `Error getting results for ${params.keywords}`,
+                        params,
+                    }
+                }
+                // 'error' | 'info' | 'success' | 'warning'
+                return { severity: "warning", ...error }
+            },
+        }),
+
+        getSymbolData: build.query({
+            query: ({ symbol, frequency }) => {
+                if (fakeData) return null
+                if (!isSymbolValid(symbol) || !isAPIFrequencyValid(frequency)) return { error: "Invalid symbol", params: symbol }
+                const frequencyFunction = frequency === FREQUENCIES.DAILY ? FUNCTIONS.DAILY : frequency === FREQUENCIES.WEEKLY ? FUNCTIONS.WEEKLY : FUNCTIONS.MONTHLY
+
+                const params = { function: frequencyFunction, symbol: symbol }
+                return { url: `?function=${frequencyFunction}&symbol=${symbol.toUpperCase()}&apikey=${secretKey}`, params: params }
             },
 
-            providesTags: (result, error, params) => [{ type: "searchedSymbols", params }],
+            transformResponse: (response, meta, { symbol, frequency }) => {
+                try {
+                    // For testing critical errors
+                    // if (1 == 1) throw new Error("searchSymbols failed")
+
+                    if (fakeData) response = getFakeData(symbol, frequency)
+                    const formatter = frequency === FREQUENCIES.DAILY ? TIME_SERIES.DAILY : frequency === FREQUENCIES.WEEKLY ? TIME_SERIES.WEEKLY : TIME_SERIES.MONTHLY
+
+                    return symbolDataFormatter(response, formatter, frequency)
+                } catch (error) {
+                    // Name the error, so we can consistently listen for it in errorMiddleware
+                    throw new Error(ERROR_TYPE.CRITICAL)
+                }
+            },
+
+            transformErrorResponse: (error, meta, params) => {
+                if (fakeError) {
+                    return {
+                        severity: "warning",
+                        key: getErrorKey(error),
+                        type: ERROR_TYPE.PARTIAL,
+                        message: `Error getting results for ${error.keywords}`,
+                        params: { function: "SYMBOL_SEARCH", keywords: error.keywords },
+                    }
+                }
+                // 'error' | 'info' | 'success' | 'warning'
+                return { severity: "warning", ...error }
+            },
         }),
     }),
 })
 
 // Hooks are auto-generated by RTK-Query
 // Same as `dataApiSlice.endpoints.getQuotes.useQuery`
-export const { useSearchSymbolsQuery } = dataApiSlice
+export const { useSearchSymbolsQuery, useGetSymbolDataQuery } = dataApiSlice

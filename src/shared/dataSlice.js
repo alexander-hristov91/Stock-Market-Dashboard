@@ -1,5 +1,5 @@
 import _ from "lodash"
-import { ERROR_TYPE, TIME_SERIES } from "../app/constants"
+import { ERROR_TYPE, FREQUENCIES, TIME_SERIES } from "../app/constants"
 import { createAppSlice } from "../app/createAppSlice"
 import getTotalMaxAndMinDates from "../utils/getTotalMaxAndMinDates"
 import { objectKeysFormatter } from "../utils/objectKeysFormatter"
@@ -98,18 +98,18 @@ export const dataSlice = createAppSlice({
                     // if (1 == 1) throw new Error("getSymbolsData failed")
 
                     let frequencyFunction = getTimeSeriesMonthly
-                    let intervalString = TIME_SERIES.TIME_SERIES_MONTHLY
-                    if (frequency === "monthly") {
+                    let intervalString = TIME_SERIES.MONTHLY
+                    if (frequency === FREQUENCIES.MONTHLY) {
                         frequencyFunction = getTimeSeriesMonthly
-                        intervalString = TIME_SERIES.TIME_SERIES_MONTHLY
+                        intervalString = TIME_SERIES.MONTHLY
                     }
-                    if (frequency === "weekly") {
+                    if (frequency === FREQUENCIES.WEEKLY) {
                         frequencyFunction = getTimeSeriesWeekly
-                        intervalString = TIME_SERIES.TIME_SERIES_WEEKLY
+                        intervalString = TIME_SERIES.WEEKLY
                     }
-                    if (frequency === "daily") {
+                    if (frequency === FREQUENCIES.DAILY) {
                         frequencyFunction = getTimeSeriesDaily
-                        intervalString = TIME_SERIES.TIME_SERIES_DAILY
+                        intervalString = TIME_SERIES.DAILY
                     }
 
                     if (intervalOptions.includes(frequency)) {

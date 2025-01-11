@@ -5,7 +5,7 @@ import { useSnackbarModal } from "../components/SnackbarModal/useSnackbarModal"
 import { getSymbolsData, selectGetSymbolsDataErrors, selectGetSymbolsDataLoading, selectSymbolsData } from "./dataSlice"
 import { areSelectedSymbolsValid, isFrequencyValid } from "./validations"
 
-const useGetSymbolsData = (selectedSymbols, frequency = "1month") => {
+const useGetSymbolsData = (selectedSymbols, frequency = "monthly") => {
     const dispatch = useDispatch()
     const getSymbolsDataLoading = useAppSelector(selectGetSymbolsDataLoading)
     const symbolsDetails = useAppSelector(selectSymbolsData)
