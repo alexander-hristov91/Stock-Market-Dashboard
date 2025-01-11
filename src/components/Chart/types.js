@@ -4,6 +4,8 @@ import FullscreenExitIcon from "@mui/icons-material/FullscreenExit"
 import RemoveIcon from "@mui/icons-material/Remove"
 import ShowChartIcon from "@mui/icons-material/ShowChart"
 
+export const chartSizeOptions = ["small", "mid", "large"]
+
 export const chartSizeButtonsOptions = [
     { type: "small", icon: RemoveIcon },
     { type: "mid", icon: FullscreenExitIcon },

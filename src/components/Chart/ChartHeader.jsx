@@ -1,6 +1,7 @@
 import { Box, Chip, Typography } from "@mui/material"
 import PropTypes from "prop-types"
 import { memo, useCallback, useMemo } from "react"
+import { FREQUENCIES } from "../../app/constants"
 import { symbolDataFormatterResType } from "../../utils/symbolDataFormatter"
 import ButtonControls from "../ButtonControls/ButtonControls"
 import ButtonGroupOptions from "../ButtonGroupOptions/ButtonGroupOptions"
@@ -29,9 +30,9 @@ const ChartHeader = ({ symbolsDetails, onChipClick, chartSize = "mid", chartType
     if (!symbolsDetails || !Array.isArray(symbolsDetails) || symbolsDetails.length === 0) return null
 
     let headerText = ""
-    if (symbolsDetails[0].metaData.frequency === "daily") headerText = "Daily records"
-    if (symbolsDetails[0].metaData.frequency === "weekly") headerText = "Weekly records"
-    if (symbolsDetails[0].metaData.frequency === "monthly") headerText = "Monthly records"
+    if (symbolsDetails[0].metaData.frequency === FREQUENCIES.DAILY) headerText = "Daily records"
+    if (symbolsDetails[0].metaData.frequency === FREQUENCIES.WEEKLY) headerText = "Weekly records"
+    if (symbolsDetails[0].metaData.frequency === FREQUENCIES.MONTHLY) headerText = "Monthly records"
 
     return (
         <Box sx={{ display: "flex", alignItems: "flex-end", gap: "1rem", justifyContent: "space-between" }}>
