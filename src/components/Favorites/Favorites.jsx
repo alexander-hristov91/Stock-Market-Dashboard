@@ -1,9 +1,9 @@
+import { Box, Button, CircularProgress, List, ListItem, ListItemText, Typography, useTheme } from "@mui/material"
 import { useContext, useEffect, useState } from "react"
-import { AppContext } from "../../state/app.context"
-import { getUserDataForProfile, updateUserFavorites } from "../../services/users.service"
-import { Box, Typography, List, ListItem, ListItemText, CircularProgress, Button, useTheme } from "@mui/material"
 import { useNavigate } from "react-router-dom"
 import { navigateToStockDetails } from "../../services/stock.service"
+import { getUserDataForProfile, updateUserFavorites } from "../../services/users.service"
+import { AppContext } from "../../state/app.context"
 
 export default function Favorites() {
     const { user } = useContext(AppContext)
@@ -65,9 +65,9 @@ export default function Favorites() {
             color: theme.palette.secondary.contrastText,
         },
     }
-
+    // console.log("profileData", profileData)
     return (
-        <header>
+        <>
             {profileData && profileData.favorites && profileData.favorites.length > 0 ? (
                 <Box sx={{ padding: "10rem" }}>
                     <Typography variant="h5" sx={{ marginBottom: "2rem", fontWeight: "bold", paddingLeft: 40 }}>
@@ -108,6 +108,6 @@ export default function Favorites() {
             ) : (
                 <Typography>No stocks in your portfolio.</Typography>
             )}
-        </header>
+        </>
     )
 }

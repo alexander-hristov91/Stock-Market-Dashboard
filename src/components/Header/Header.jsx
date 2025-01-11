@@ -1,11 +1,11 @@
-import React, { useState, useCallback, useContext, useEffect } from "react"
 import LightModeIcon from "@mui/icons-material/LightMode"
 import NightsStayIcon from "@mui/icons-material/NightsStay"
-import { AppBar, IconButton, useColorScheme, Menu, MenuItem, Avatar } from "@mui/material"
-import { NavLink, useNavigate, useLocation, Link } from "react-router-dom"
+import { AppBar, Avatar, IconButton, Menu, MenuItem, useColorScheme } from "@mui/material"
+import React, { useCallback, useContext, useEffect, useState } from "react"
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom"
 import { logoutUser } from "../../services/auth.service"
-import { AppContext } from "../../state/app.context"
 import { getUserDataForHeader } from "../../services/users.service"
+import { AppContext } from "../../state/app.context"
 // import { getUserData } from "../../services/user.service"; // Import your getUserData function
 
 const Header = () => {
@@ -30,9 +30,9 @@ const Header = () => {
                 try {
                     const data = await getUserDataForHeader(user.uid)
                     setAppState({ user, userData: data })
-                    console.log("Fetched userData:", data)
+                    // console.log("Fetched userData:", data)
                 } catch (error) {
-                    console.error("Error fetching user data:", error)
+                    // console.error("Error fetching user data:", error)
                 } finally {
                     setLoadingUserData(false) // Mark loading as complete
                 }
@@ -67,7 +67,7 @@ const Header = () => {
     if (loadingUserData) {
         return <div>Loading...</div> // Add a loading state while user data is being fetched
     }
-    console.log("Header rendering - userData:", userData)
+    // console.log("Header rendering - userData:", userData)
     return (
         <AppBar
             position="sticky"
