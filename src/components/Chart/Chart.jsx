@@ -11,7 +11,7 @@ import { addLegend, addLegendContainer, removeOldLegend, updateLegend } from "./
 import * as options from "./options"
 import * as series from "./series"
 import { addToolTip, moveToolTip, removeOldToolTips } from "./toolTip"
-import { chartSizeButtonsOptions, chartTypeButtonsOptions } from "./types"
+import { chartSizeOptions, chartTypeButtonsOptions } from "./types"
 import useFilteredSeries from "./useFilteredSeries"
 import useFormattedSeries from "./useFormattedSeries"
 
@@ -77,10 +77,10 @@ const Chart = ({ symbolsDetails, loading = false, fromDate, toDate, defaultSize 
 
     // Change the size of the chart small, mid, large
     useEffect(() => {
-        if (chartRef.current) {
+        if (chartRef.current && seriesData.length > 0) {
             chartRef.current.applyOptions(options[`${chartSize}Chart`])
         }
-    }, [chartSize])
+    }, [chartSize, seriesData.length])
 
     useEffect(() => {
         if (seriesData.length === 0 && !chartRef.current) return
@@ -144,9 +144,9 @@ const Chart = ({ symbolsDetails, loading = false, fromDate, toDate, defaultSize 
     // It has to be at the bottom, so that is the last useEffect, thus controlling the loading
     useEffect(() => {
         if (chartRef.current && loading) {
-            chartRef.current.applyOptions({ ...options.loading, ...options[`${chartSize}Chart`] })
+            chartRef.current.applyOptions(options.loading)
         }
-    }, [loading, chartSize])
+    }, [loading])
 
     const handleChartSizeChange = useCallback((size) => {
         setChartSize(size)
@@ -179,7 +179,7 @@ Chart.propTypes = {
     fromDate: PropTypes.string,
     toDate: PropTypes.string,
     defaultType: PropTypes.oneOf(chartTypeButtonsOptions),
-    defaultSize: PropTypes.oneOf(chartSizeButtonsOptions),
+    defaultSize: PropTypes.oneOf(chartSizeOptions),
     onSymbolClick: PropTypes.func,
 }
 
