@@ -7,7 +7,8 @@ import Chart from "../../components/Chart/Chart"
 import Dates from "../../components/Dates/Dates"
 import SymbolAnalysis from "../../components/SymbolAnalysis/SymbolAnalysis"
 
-import useGetSymbolsData from "../../shared/useGetSymbolsData"
+// import useGetSymbolsData from "../../shared/useGetSymbolsData"
+import useGetSymbolsDataAPI from "../../shared/useGetSymbolsDataAPI"
 import Frequencies from "./Frequencies"
 import TimeRanges from "./TimeRanges"
 
@@ -23,7 +24,11 @@ const SymbolDetails = () => {
     // On each new render, useParams returns a new value. If we don't memo it, infinite rerender.
     const memoSymbol = useMemo(() => [symbol], [symbol])
 
-    const { data: symbolsDetails, loading: loadingSymbolsDetails, error: errorSymbolsDetails } = useGetSymbolsData(memoSymbol, frequency)
+    // Old version - uses the redux store
+    // const { data: symbolsDetails, loading: loadingSymbolsDetails, error: errorSymbolsDetails } = useGetSymbolsData(memoSymbol, frequency)
+
+    // New version - uses the RTK Query - taking advantage of the auto caching
+    const { data: symbolsDetails, isLoading: loadingSymbolsDetails } = useGetSymbolsDataAPI(memoSymbol, frequency)
 
     useEffect(() => {
         if (!symbolsDetails || !fromDate || !toDate) return

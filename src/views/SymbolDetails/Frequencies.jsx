@@ -8,6 +8,7 @@ const Frequencies = ({ frequency, onChange }) => {
             { key: "monthly", text: "Monthly" },
             { key: "weekly", text: "Weekly" },
             { key: "daily", text: "Daily" },
+            // !!!!!! DO NOT USE
             // Cased too many issues with the chart and caused infinite re-render
             // { key: "60min", text: "60 min" },
             // { key: "30min", text: "30 min" },

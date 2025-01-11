@@ -7,8 +7,9 @@ import Chart from "../../components/Chart/Chart"
 import EnhancedTable from "../../components/DataTable/EnhancedTable"
 import Dates from "../../components/Dates/Dates"
 import Search from "../../components/Search/Search"
-import useGetSymbolsData from "../../shared/useGetSymbolsData"
-import useSearchSymbols from "../../shared/useSearchSymbols"
+import { useSearchSymbolsQuery } from "../../shared/dataApiSlice"
+import useGetSymbolsDataAPI from "../../shared/useGetSymbolsDataAPI"
+import { isSearchInputValid } from "../../shared/validations"
 import scrollToTop from "../../utils/scrollToTop"
 import { tableFormatter } from "./tableFormatter"
 
@@ -27,12 +28,13 @@ const Home = () => {
 
     const navigate = useNavigate()
 
-    const { data: symbols, loading: loadingSymbols, error: errorLoadingSymbols } = useSearchSymbols(searchInput)
+    // Old version - uses the redux store
+    // const { data: symbols, loading: loadingSymbols, error: errorLoadingSymbols } = useSearchSymbols(searchInput)
+    // const { data: symbolsDetails, loading: loadingSymbolsDetails } = useGetSymbolsData(selectedSymbols, DEFAULT_FREQUENCY)
 
-    // Do not use! Not DONE!
-    // const { data, isError, isLoading, isSuccess } = useSearchSymbolsQuery(searchInput, { skip: !isSearchInputValid(searchInput) })
-
-    const { data: symbolsDetails, loading: loadingSymbolsDetails, error: errorSymbolsDetails } = useGetSymbolsData(selectedSymbols, DEFAULT_FREQUENCY)
+    // New version - uses the RTK Query - taking advantage of the auto caching
+    const { data: symbols, isLoading: loadingSymbols } = useSearchSymbolsQuery(searchInput, { skip: !isSearchInputValid(searchInput) })
+    const { data: symbolsDetails, isLoading: loadingSymbolsDetails } = useGetSymbolsDataAPI(selectedSymbols, DEFAULT_FREQUENCY)
 
     const { headCells, rows } = useMemo(() => (symbols ? tableFormatter(symbols) : { headCells: null, rows: null }), [symbols])
 
