@@ -3,6 +3,7 @@ import Grid from "@mui/material/Grid2"
 import Paper from "@mui/material/Paper"
 import { styled } from "@mui/material/styles"
 import PropTypes from "prop-types"
+import { memo } from "react"
 
 const DataCard = ({ label, entries }) => {
     const StyledDataCard = styled(Paper)(({ theme }) => ({
@@ -22,8 +23,8 @@ const DataCard = ({ label, entries }) => {
                 {label}
             </Typography>
             <Grid container spacing={2}>
-                {entries.map(({ key, label, value }) => (
-                    <Grid key={key} size={3}>
+                {entries.map(({ key, label, value, size }) => (
+                    <Grid key={key} size={size}>
                         <Typography variant="body1">
                             <strong>{label}</strong> {value}
                         </Typography>
@@ -45,4 +46,4 @@ DataCard.propTypes = {
     ).isRequired,
 }
 
-export default DataCard
+export default memo(DataCard)

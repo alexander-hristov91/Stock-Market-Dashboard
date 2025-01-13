@@ -1,9 +1,9 @@
+import { Box, Button, CircularProgress, List, ListItem, ListItemText, Typography, useTheme } from "@mui/material"
 import { useContext, useEffect, useState } from "react"
-import { AppContext } from "../../state/app.context"
-import { getUserDataForProfile, updateUserWallet } from "../../services/users.service"
-import { Box, Typography, List, ListItem, ListItemText, CircularProgress, Button, useTheme } from "@mui/material"
 import { useNavigate } from "react-router-dom"
 import { navigateToStockDetails } from "../../services/stock.service"
+import { getUserDataForProfile, updateUserWallet } from "../../services/users.service"
+import { AppContext } from "../../state/app.context"
 
 export default function Wallet() {
     const { user } = useContext(AppContext)
@@ -28,6 +28,10 @@ export default function Wallet() {
     // If still loading, show loading spinner
     if (loading) {
         return <CircularProgress />
+    }
+
+    const handleSellClick = (symbol) => {
+        navigate(`/buySellProcess/${symbol}/SELL`)
     }
 
     const handleRemoveStock = async (stock) => {
@@ -77,7 +81,7 @@ export default function Wallet() {
                         {profileData.wallet.map((item, index) => (
                             <ListItem key={index} sx={{ paddingLeft: 35 }}>
                                 <ListItemText
-                                    primary={item.stock}
+                                    primary={`${item.stock} - ${item.shares} shares`}
                                     secondary={`Added on: ${new Date(item.addedAt).toLocaleString()}`} // Display the added time
                                 />
                                 <Button
@@ -97,9 +101,9 @@ export default function Wallet() {
                                         ...(theme.palette.mode === "light" ? buttonStyles.light : buttonStyles.dark),
                                         marginRight: "1rem",
                                     }}
-                                    onClick={() => handleRemoveStock(item.stock)}
+                                    onClick={() => handleSellClick(item.stock)}
                                 >
-                                    Remove
+                                    Sell
                                 </Button>
                             </ListItem>
                         ))}

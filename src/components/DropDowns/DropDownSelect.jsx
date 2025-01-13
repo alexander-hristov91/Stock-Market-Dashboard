@@ -2,7 +2,7 @@ import { FormControl, InputLabel, MenuItem, Select } from "@mui/material"
 import PropTypes from "prop-types"
 import React, { memo, useCallback } from "react"
 
-const DropDownSelect = ({ value, notSelected, options, onSelect, label }) => {
+const DropDownSelect = ({ value, notSelected, options, onSelect, label, CustomComponent }) => {
     const handleIntervalSelect = useCallback(
         (event) => {
             onSelect(event.target.value)
@@ -18,11 +18,22 @@ const DropDownSelect = ({ value, notSelected, options, onSelect, label }) => {
                         {notSelected}
                     </MenuItem>
                 )}
-                {options.map(({ key, text }) => (
-                    <MenuItem key={key} value={key}>
-                        {text}
-                    </MenuItem>
-                ))}
+                {options.map((params) => {
+                    const { key, text, accountId } = params
+                    if (CustomComponent) {
+                        return (
+                            <MenuItem key={key} value={accountId}>
+                                <CustomComponent key={key} params={params} />
+                            </MenuItem>
+                        )
+                    } else {
+                        return (
+                            <MenuItem key={key} value={key}>
+                                {text}
+                            </MenuItem>
+                        )
+                    }
+                })}
             </Select>
         </FormControl>
     )
@@ -39,6 +50,7 @@ DropDownSelect.propTypes = {
         }),
     ),
     onSelect: PropTypes.func,
+    CustomComponent: PropTypes.elementType,
 }
 
 export default memo(DropDownSelect)

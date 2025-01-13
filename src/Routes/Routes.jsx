@@ -1,14 +1,15 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
+import Favorites from "../components/Favorites/Favorites"
+import Wallet from "../components/Wallet/Wallet"
+import BuySellProcess from "../views/BuySellProcess/BuySellProcess"
 import Container from "../views/Container/Container"
 import Home from "../views/Home/Home"
 import Login from "../views/Login/Login"
+import Profile from "../views/Profile/Profile"
 import Register from "../views/Register/Register"
 import SymbolDetails from "../views/SymbolDetails/SymbolDetails"
 import NotFound from "./NotFound"
 import ProtectedRoute from "./ProtectedRoute"
-import Profile from "../views/Profile/Profile"
-import Favorites from "../components/Favorites/Favorites"
-import Wallet from "../components/Wallet/Wallet"
 
 const Routes = () => {
     const router = createBrowserRouter(
@@ -71,6 +72,14 @@ const Routes = () => {
                         element: (
                             <ProtectedRoute>
                                 <Wallet />
+                            </ProtectedRoute>
+                        ),
+                    },
+                    {
+                        path: "buySellProcess/:symbol/:buySell",
+                        element: (
+                            <ProtectedRoute>
+                                <BuySellProcess />
                             </ProtectedRoute>
                         ),
                     },

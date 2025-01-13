@@ -35,12 +35,14 @@ export const FREQUENCIES = {
     FIFTEEN_MIN: "15min",
     THIRTY_MIN: "30min",
     SIXTY_MIN: "60min",
+    OVERVIEW: "overview",
 }
 
 export const FUNCTIONS = {
     MONTHLY: "TIME_SERIES_MONTHLY",
     WEEKLY: "TIME_SERIES_WEEKLY",
     DAILY: "TIME_SERIES_DAILY",
+    OVERVIEW: "OVERVIEW",
 }
 
 export const DEFAULT_SPAN = "all"
