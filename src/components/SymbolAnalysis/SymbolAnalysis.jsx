@@ -5,7 +5,7 @@ import { CURRENCY } from "../../app/constants"
 import { symbolDataFormatterResType } from "../../utils/symbolDataFormatter"
 import DataCard from "../DataCard/DataCard"
 import EnhancedTable from "../DataTable/EnhancedTable"
-import { calculateMetrics } from "./metrics"
+import { calculateMetrics, getMetaDataMetrics, getStockMetrics } from "./metrics"
 import { tableFormatter } from "./tableFormatter"
 
 const SymbolAnalysis = ({ symbolDetails }) => {
@@ -27,25 +27,21 @@ const SymbolAnalysis = ({ symbolDetails }) => {
         return <Typography>No Data</Typography>
     }
 
-    const metaDataMetrics = [
-        { key: "1", size: 3, label: "Stock Symbol:", value: metaData.symbol },
-        { key: "2", size: 3, label: "Latest update at:", value: metaData.lastRefreshed },
-        { key: "3", size: 3, label: "Range:", value: `${metaData.minDate} - ${metaData.maxDate}` },
-        { key: "4", size: 3, label: "Frequency:", value: metaData.frequency },
-    ]
+    const metaDataMetrics = getMetaDataMetrics(metaData)
 
-    const stockMetrics = [
-        { key: "1", size: 3, label: "Number of Data Points:", value: totalDataPoints },
-        { key: "2", size: 3, label: "Total Volume:", value: totalVolume.toLocaleString() },
-        { key: "3", size: 3, label: "Average Volume:", value: averageVolume.toLocaleString() },
-        { key: "4", size: 3, label: "Average Close Price:", value: `${CURRENCY} ` + averageClosePrice.toFixed(2) },
-        { key: "5", size: 3, label: "Highest High Price:", value: `${CURRENCY} ` + maxHighPrice.toFixed(2) },
-        { key: "6", size: 3, label: "Lowest Low Price:", value: `${CURRENCY} ` + minLowPrice.toFixed(2) },
-        { key: "7", size: 3, label: "Highest Volume:", value: highestVolume.toLocaleString() },
-        { key: "8", size: 3, label: "Lowest Volume:", value: lowestVolume.toLocaleString() },
-        { key: "9", size: 3, label: "Price Change:", value: `${CURRENCY} ` + priceChange.toFixed(2) },
-        { key: "10", size: 3, label: "Percentage Change:", value: percentageChange.toFixed(2) + "%" },
-    ]
+    const stockMetrics = getStockMetrics(
+        totalDataPoints,
+        totalVolume,
+        averageVolume,
+        CURRENCY,
+        averageClosePrice,
+        maxHighPrice,
+        minLowPrice,
+        highestVolume,
+        lowestVolume,
+        priceChange,
+        percentageChange,
+    )
 
     return (
         <Box sx={{ display: "flex", flexDirection: "column", gap: "1rem" }}>

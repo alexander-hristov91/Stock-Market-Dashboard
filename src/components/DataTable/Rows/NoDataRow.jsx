@@ -1,4 +1,5 @@
 import { TableCell, TableRow, Typography } from "@mui/material"
+import { memo } from "react"
 import { colsRowsNumType } from "../TableTypes"
 
 const NoDataRow = ({ rows, cols }) => {
@@ -18,4 +19,4 @@ const NoDataRow = ({ rows, cols }) => {
 
 NoDataRow.propTypes = colsRowsNumType
 
-export default NoDataRow
+export default memo(NoDataRow)

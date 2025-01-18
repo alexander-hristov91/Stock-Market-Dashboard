@@ -7,9 +7,11 @@ import Chart from "../../components/Chart/Chart"
 import EnhancedTable from "../../components/DataTable/EnhancedTable"
 import Dates from "../../components/Dates/Dates"
 import Search from "../../components/Search/Search"
-import { useSearchSymbolsQuery } from "../../shared/dataApiSlice"
-import useGetSymbolsDataAPI from "../../shared/useGetSymbolsDataAPI"
-import { isSearchInputValid } from "../../shared/validations"
+// import { useSearchSymbolsQuery } from "../../shared/dataApiSlice"
+// import useGetSymbolsDataAPI from "../../shared/useGetSymbolsDataAPI"
+// import { isSearchInputValid } from "../../shared/validations"
+import useGetSymbolsData from "../../shared/useGetSymbolsData"
+import useSearchSymbols from "../../shared/useSearchSymbols"
 import scrollToTop from "../../utils/scrollToTop"
 import { tableFormatter } from "./tableFormatter"
 
@@ -29,12 +31,12 @@ const Home = () => {
     const navigate = useNavigate()
 
     // Old version - uses the redux store
-    // const { data: symbols, loading: loadingSymbols, error: errorLoadingSymbols } = useSearchSymbols(searchInput)
-    // const { data: symbolsDetails, loading: loadingSymbolsDetails } = useGetSymbolsData(selectedSymbols, DEFAULT_FREQUENCY)
+    const { data: symbols, loading: loadingSymbols, error: errorLoadingSymbols } = useSearchSymbols(searchInput)
+    const { data: symbolsDetails, loading: loadingSymbolsDetails } = useGetSymbolsData(selectedSymbols, DEFAULT_FREQUENCY)
 
     // New version - uses the RTK Query - taking advantage of the auto caching
-    const { data: symbols, isLoading: loadingSymbols } = useSearchSymbolsQuery(searchInput, { skip: !isSearchInputValid(searchInput) })
-    const { data: symbolsDetails, isLoading: loadingSymbolsDetails } = useGetSymbolsDataAPI(selectedSymbols, DEFAULT_FREQUENCY)
+    // const { data: symbols, isLoading: loadingSymbols } = useSearchSymbolsQuery(searchInput, { skip: !isSearchInputValid(searchInput) })
+    // const { data: symbolsDetails, isLoading: loadingSymbolsDetails } = useGetSymbolsDataAPI(selectedSymbols, DEFAULT_FREQUENCY)
 
     const { headCells, rows } = useMemo(() => (symbols ? tableFormatter(symbols) : { headCells: null, rows: null }), [symbols])
 

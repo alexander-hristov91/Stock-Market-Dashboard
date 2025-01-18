@@ -3,12 +3,12 @@ import Paper from "@mui/material/Paper"
 import Table from "@mui/material/Table"
 import TableContainer from "@mui/material/TableContainer"
 import { memo, useCallback, useMemo, useState } from "react"
-import { getComparator } from "../../utils/comparator"
 import EnhancedTableBody from "./EnhancedTableBody"
 import EnhancedTableHead from "./EnhancedTableHead"
 import EnhancedTablePagination from "./EnhancedTablePagination"
 import SkeletonTable from "./SkeletonTable"
 import { EnhancedTableType } from "./TableTypes"
+import { getDefaultRowsPerPage, getEmptyRows, getVisibleRows } from "./helpers"
 
 /**
  * EnhancedTable is a customizable table component with sorting, pagination, and skeleton loading support.
@@ -68,12 +68,12 @@ const EnhancedTable = ({
     const [orderBy, setOrderBy] = useState(defaultSortColumn)
     const [page, setPage] = useState(0)
 
-    const rowsPerPageDefVal = useMemo(() => {
-        if (!rows || !allResults) return defaultRowsPerPage
-        return rows.length
-    }, [allResults, defaultRowsPerPage, rows])
+    const rowsPerPageDefVal = useMemo(() => getDefaultRowsPerPage(allResults, defaultRowsPerPage, rows), [allResults, defaultRowsPerPage, rows])
 
     const [rowsPerPage, setRowsPerPage] = useState(rowsPerPageDefVal)
+
+    // Avoid a layout jump when reaching the last page with empty rows.
+    const emptyRows = useMemo(() => getEmptyRows(page, rows, rowsPerPage), [page, rows, rowsPerPage])
 
     const handleRequestSort = useCallback(
         (event, property) => {
@@ -95,16 +95,7 @@ const EnhancedTable = ({
         setPage(0)
     }, [])
 
-    // Avoid a layout jump when reaching the last page with empty rows.
-    const emptyRows = useMemo(() => {
-        if (!rows) return 0
-        return page > 0 ? Math.max(0, (1 + page) * rowsPerPage - rows.length) : 0
-    }, [page, rows, rowsPerPage])
-
-    const visibleRows = useMemo(() => {
-        if (!rows) return 0
-        return [...rows].sort(getComparator(order, orderBy)).slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-    }, [rows, order, orderBy, page, rowsPerPage])
+    const visibleRows = useMemo(() => getVisibleRows(rows, order, orderBy, page, rowsPerPage), [rows, order, orderBy, page, rowsPerPage])
 
     if ((!headCells || !rows) && !loading) {
         return null
