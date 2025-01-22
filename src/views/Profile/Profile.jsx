@@ -110,20 +110,20 @@ const Profile = () => {
             {isEditing ? (
                 <form onSubmit={handleSubmit}>
                     <div>
-                        <label>Username:</label>
-                        <input type="text" name="username" value={formData.username} onChange={handleChange} />
+                        <label htmlFor="username">Username:</label>
+                        <input id="username" type="text" name="username" value={formData.username} onChange={handleChange} />
                     </div>
                     <div>
-                        <label>First Name:</label>
-                        <input type="text" name="firstname" value={formData.firstname} onChange={handleChange} />
+                        <label htmlFor="firstname">First Name:</label>
+                        <input id="firstname" type="text" name="firstname" value={formData.firstname} onChange={handleChange} />
                     </div>
                     <div>
-                        <label>Last Name:</label>
-                        <input type="text" name="lastname" value={formData.lastname} onChange={handleChange} />
+                        <label htmlFor="lastname">Last Name:</label>
+                        <input id="lastname" type="text" name="lastname" value={formData.lastname} onChange={handleChange} />
                     </div>
                     <div>
-                        <label>Avatar URL:</label>
-                        <input type="text" name="avatar" value={formData.avatar} onChange={handleChange} placeholder="Enter a valid image URL" />
+                        <label htmlFor="avatar">Avatar URL:</label>
+                        <input id="avatar" type="text" name="avatar" value={formData.avatar} onChange={handleChange} placeholder="Enter a valid image URL" />
                     </div>
                     <button type="submit">Save</button>
                 </form>
