@@ -1,12 +1,13 @@
 import PropTypes from "prop-types"
 import React, { useContext } from "react"
 import { AppContext } from "../state/app.context"
-import { Box, Grid, Typography, Link } from "@mui/material"
+import { Box, Grid, Typography, Link, useTheme } from "@mui/material"
 import loginImage from "../assets/loginImage.jpg"
 import Login from "../views/Login/Login"
 
 const ProtectedRoute = ({ children }) => {
     const { user } = useContext(AppContext)
+    const theme = useTheme() // Access the current theme
 
     if (!user) {
         return (
@@ -17,7 +18,7 @@ const ProtectedRoute = ({ children }) => {
                     alignItems: "center",
                     height: "100vh",
                     overflow: "hidden", // Prevent scrolling
-                    bgcolor: "#f5f5f5", // Optional background color for better visuals
+                    bgcolor: theme.palette.background.default, // Dynamically set the background color
                 }}
             >
                 <Grid container spacing={2} alignItems="stretch">

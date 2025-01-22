@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { loginUser } from "../../services/auth.service"
 import { AppContext } from "../../state/app.context"
-import { Box, Button, TextField, Typography, Alert } from "@mui/material"
+import { Box, Button, TextField, Typography, Alert, useTheme } from "@mui/material"
 
 export default function Login() {
     const [user, setUser] = useState({
@@ -13,6 +13,7 @@ export default function Login() {
     const { setAppState } = useContext(AppContext)
     const navigate = useNavigate()
     const location = useLocation()
+    const theme = useTheme() // Access the current theme
 
     const updateUser = (prop) => (e) => {
         setUser({
@@ -52,7 +53,8 @@ export default function Login() {
                 margin: "0 auto",
                 boxShadow: 3,
                 borderRadius: 2,
-                backgroundColor: "white",
+                backgroundColor: theme.palette.background.paper, // Use theme's background color
+                color: theme.palette.text.primary, // Use theme's text color
             }}
         >
             <Typography variant="h4" gutterBottom>
@@ -65,9 +67,45 @@ export default function Login() {
                 </Alert>
             )}
 
-            <TextField label="Email" type="email" value={user.email} onChange={updateUser("email")} fullWidth margin="normal" />
-            <TextField label="Password" type="password" value={user.password} onChange={updateUser("password")} fullWidth margin="normal" />
-            <Button variant="contained" color="primary" onClick={login} sx={{ marginTop: 2, width: "100%" }}>
+            <TextField
+                label="Email"
+                type="email"
+                value={user.email}
+                onChange={updateUser("email")}
+                fullWidth
+                margin="normal"
+                variant="outlined"
+                InputLabelProps={{ style: { color: theme.palette.text.secondary } }} // Adjust label color
+                sx={{
+                    input: {
+                        color: theme.palette.text.primary, // Input text color
+                    },
+                }}
+            />
+            <TextField
+                label="Password"
+                type="password"
+                value={user.password}
+                onChange={updateUser("password")}
+                fullWidth
+                margin="normal"
+                variant="outlined"
+                InputLabelProps={{ style: { color: theme.palette.text.secondary } }} // Adjust label color
+                sx={{
+                    input: {
+                        color: theme.palette.text.primary, // Input text color
+                    },
+                }}
+            />
+            <Button
+                variant="contained"
+                color="primary"
+                onClick={login}
+                sx={{
+                    marginTop: 2,
+                    width: "100%",
+                }}
+            >
                 Login
             </Button>
         </Box>
