@@ -10,7 +10,7 @@ pages:
     script:
         - npm install
         - npm run build
-        - mv build public
+        - mv dist public
     artifacts:
         paths:
             - public # GitLab pages serve from a 'public' directory
