@@ -7,7 +7,7 @@ import TableContainer from "@mui/material/TableContainer"
 import TableRow from "@mui/material/TableRow"
 import { memo } from "react"
 import { TableCell } from "../../theme"
-import { colsRowsNumType } from "./TableTypes"
+import { colsRowsNumType } from "./tableTypes"
 
 /**
  * SkeletonTable is a React component that renders a skeleton loading state

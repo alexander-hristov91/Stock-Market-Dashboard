@@ -1,7 +1,7 @@
 import { Box, TableCell, TableHead, TableRow, TableSortLabel } from "@mui/material"
 import { visuallyHidden } from "@mui/utils"
 import PropTypes from "prop-types"
-import { headType, orderType } from "./TableTypes"
+import { headType, orderType } from "./tableTypes"
 
 const headerStyles = {
     // To ensure the headers always remain on one line

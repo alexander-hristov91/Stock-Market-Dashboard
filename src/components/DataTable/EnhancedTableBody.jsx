@@ -4,7 +4,7 @@ import { TableCell } from "../../theme"
 import EmptyRows from "./Rows/EmptyRows"
 import LoaderRow from "./Rows/LoaderRow"
 import NoDataRow from "./Rows/NoDataRow"
-import { rowType } from "./TableTypes"
+import { rowType } from "./tableTypes"
 
 /**
  * EnhancedTableBody is a component that renders a table body with rows,

@@ -6,9 +6,9 @@ import { memo, useCallback, useMemo, useState } from "react"
 import EnhancedTableBody from "./EnhancedTableBody"
 import EnhancedTableHead from "./EnhancedTableHead"
 import EnhancedTablePagination from "./EnhancedTablePagination"
-import SkeletonTable from "./SkeletonTable"
-import { EnhancedTableType } from "./TableTypes"
 import { getDefaultRowsPerPage, getEmptyRows, getVisibleRows } from "./helpers"
+import SkeletonTable from "./SkeletonTable"
+import { EnhancedTableType } from "./tableTypes"
 
 /**
  * EnhancedTable is a customizable table component with sorting, pagination, and skeleton loading support.

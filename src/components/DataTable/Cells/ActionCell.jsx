@@ -4,7 +4,7 @@ import { memo } from "react"
 import { useAppSelector } from "../../../app/hooks"
 import { selectGetSymbolsDataErrors, selectGetSymbolsDataLoading } from "../../../shared/dataSlice"
 import { TableCell } from "../../../theme"
-import { rowCellType } from "../TableTypes"
+import { rowCellType } from "../tableTypes"
 
 const ActionCell = ({ cell: { id, val, align }, isItemSelected }) => {
     const errors = useAppSelector(selectGetSymbolsDataErrors)
