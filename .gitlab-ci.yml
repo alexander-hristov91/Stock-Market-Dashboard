@@ -11,6 +11,7 @@ pages:
         - npm install
         - npm run build
         - mv dist/* public/ # Move the contents of dist to public
+        - cp public/index.html public/404.html # Add this line to handle unknown routes
     artifacts:
         paths:
             - public # GitLab pages serve from a 'public' directory
