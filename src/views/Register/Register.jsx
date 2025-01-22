@@ -1,8 +1,8 @@
 import { useContext, useState } from "react"
 import { registerUser } from "../../services/auth.service"
 import { AppContext } from "../../state/app.context"
-import { useNavigate } from "react-router-dom"
 import { createUserProfile } from "../../services/users.service.js"
+import { Box, TextField, Button, Typography, Grid, Paper } from "@mui/material"
 
 export default function Register() {
     const [user, setUser] = useState({
@@ -13,6 +13,9 @@ export default function Register() {
         password: "",
     })
 
+    const [successMessage, setSuccessMessage] = useState("") // State to hold success message
+    const { setAppState } = useContext(AppContext)
+
     const updateUser = (prop) => (e) => {
         setUser({
             ...user,
@@ -20,56 +23,76 @@ export default function Register() {
         })
     }
 
-    const { setAppState } = useContext(AppContext)
-    const navigate = useNavigate()
-
     const register = async () => {
         if (!user.email || !user.password) {
             return alert("No credentials provided!")
         }
 
         try {
-            // You can check if username exists in the database here if needed
             const credential = await registerUser(user.email, user.password)
-
-            // Create user profile in the database after registration
             await createUserProfile(user.username, user.firstname, user.lastname, credential.user.uid, user.email)
 
             setAppState({ user: credential.user, userData: null })
-            navigate("/") // Redirect to home or wherever you want
+            setSuccessMessage("Registration successful! You can now use our application.") // Set success message
         } catch (error) {
             alert(error.message)
         }
     }
 
     return (
-        <>
-            <h1>Register</h1>
-            <label htmlFor="username">Username:</label>
-            <input value={user.username} onChange={updateUser("username")} type="text" name="username" id="username" />
-            <br />
-            <br />
-
-            <label htmlFor="firstname">First Name:</label>
-            <input value={user.firstname} onChange={updateUser("firstname")} type="text" name="firstname" id="firstname" />
-            <br />
-            <br />
-
-            <label htmlFor="lastname">Last Name:</label>
-            <input value={user.lastname} onChange={updateUser("lastname")} type="text" name="lastname" id="lastname" />
-            <br />
-            <br />
-
-            <label htmlFor="email">Email:</label>
-            <input value={user.email} onChange={updateUser("email")} type="email" name="email" id="email" />
-            <br />
-            <br />
-
-            <label htmlFor="password">Password:</label>
-            <input value={user.password} onChange={updateUser("password")} type="password" name="password" id="password" />
-            <br />
-            <br />
-            <button onClick={register}>Register</button>
-        </>
+        <Box
+            sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "flex-start", // Align closer to the top
+                height: "100vh",
+                overflow: "hidden", // Prevent scrolling
+                paddingTop: 5, // Add some padding from the top
+            }}
+        >
+            <Paper
+                elevation={3}
+                sx={{
+                    padding: 4,
+                    maxWidth: 400,
+                    width: "100%",
+                    boxShadow: 3,
+                }}
+            >
+                {!successMessage && (
+                    <Typography variant="h4" component="h1" gutterBottom textAlign="center">
+                        Register
+                    </Typography>
+                )}
+                {successMessage ? (
+                    <Typography variant="body1" color="success.main" textAlign="center" sx={{ marginTop: 2, fontWeight: "bold" }}>
+                        {successMessage}
+                    </Typography>
+                ) : (
+                    <Grid container spacing={2}>
+                        <Grid item xs={12}>
+                            <TextField fullWidth label="Username" value={user.username} onChange={updateUser("username")} variant="outlined" />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <TextField fullWidth label="First Name" value={user.firstname} onChange={updateUser("firstname")} variant="outlined" />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <TextField fullWidth label="Last Name" value={user.lastname} onChange={updateUser("lastname")} variant="outlined" />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <TextField fullWidth label="Email" type="email" value={user.email} onChange={updateUser("email")} variant="outlined" />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <TextField fullWidth label="Password" type="password" value={user.password} onChange={updateUser("password")} variant="outlined" />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <Button fullWidth variant="contained" color="primary" onClick={register} sx={{ padding: 1 }}>
+                                Register
+                            </Button>
+                        </Grid>
+                    </Grid>
+                )}
+            </Paper>
+        </Box>
     )
 }

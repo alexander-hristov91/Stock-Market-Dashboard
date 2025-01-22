@@ -106,7 +106,7 @@ export default function Favorites() {
                     </List>
                 </Box>
             ) : (
-                <Typography>No stocks in your portfolio.</Typography>
+                <Typography sx={{ paddingTop: 5 }}>No stocks in your portfolio.</Typography>
             )}
         </>
     )

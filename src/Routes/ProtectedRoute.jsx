@@ -1,21 +1,72 @@
 import PropTypes from "prop-types"
 import React, { useContext } from "react"
 import { AppContext } from "../state/app.context"
+import { Box, Grid, Typography, Link } from "@mui/material"
+import loginImage from "../assets/loginImage.jpg"
+import Login from "../views/Login/Login"
 
 const ProtectedRoute = ({ children }) => {
     const { user } = useContext(AppContext)
 
     if (!user) {
         return (
-            <div>
-                <h2>You must be logged in to use this app.</h2>
-                <p>
-                    Please <a href="/login">log in</a> to continue.
-                </p>
-                <p>
-                    If you don&apos;t have an account, please <a href="/register">register</a> to use the app.
-                </p>
-            </div>
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "100vh",
+                    overflow: "hidden", // Prevent scrolling
+                    bgcolor: "#f5f5f5", // Optional background color for better visuals
+                }}
+            >
+                <Grid container spacing={2} alignItems="stretch">
+                    <Grid item xs={12} md={6}>
+                        <Box
+                            component="img"
+                            src={loginImage}
+                            alt="Login illustration"
+                            sx={{
+                                maxWidth: "100%",
+                                height: "auto",
+                                borderRadius: 2,
+                                boxShadow: 3,
+                            }}
+                        />
+                    </Grid>
+                    <Grid
+                        item
+                        xs={12}
+                        md={6}
+                        sx={{
+                            display: "flex",
+                            flexDirection: "column",
+                            justifyContent: "flex-start", // Align closer to the top
+                            alignItems: "center",
+                            textAlign: "center",
+                            padding: 3,
+                            marginTop: 40, // Add margin from the top
+                        }}
+                    >
+                        <Typography variant="h4" gutterBottom>
+                            You must be logged in to use this app.
+                        </Typography>
+                        <Login />
+                        <Typography
+                            variant="body1"
+                            sx={{
+                                marginTop: 3, // Add spacing above the Typography
+                            }}
+                        >
+                            If you don&apos;t have an account, please{" "}
+                            <Link href="/register" color="primary" underline="hover">
+                                register
+                            </Link>{" "}
+                            to use the app.
+                        </Typography>
+                    </Grid>
+                </Grid>
+            </Box>
         )
     }
 
