@@ -40,7 +40,7 @@ const ButtonGroupOption = ({ type, Icon, selected, disabled, onButtonClick }) =>
 
 ButtonGroupOption.propTypes = {
     type: PropTypes.string,
-    Icon: PropTypes.object,
+    Icon: PropTypes.elementType,
     selected: PropTypes.string,
     disabled: PropTypes.bool,
     onButtonClick: PropTypes.func.isRequired,

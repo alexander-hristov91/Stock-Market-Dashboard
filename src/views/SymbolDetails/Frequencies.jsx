@@ -18,7 +18,6 @@ const Frequencies = ({ frequency, onChange }) => {
         ],
         [],
     )
-    //  <DropDownSelect key={key} label="Interval" notSelected="Interval" value={interval} options={values} onSelect={handleIntervalClick} />
     return <DropDownSelect key="Frequency" label="Frequency" value={frequency} options={frequencies} onSelect={onChange} />
 }
 
