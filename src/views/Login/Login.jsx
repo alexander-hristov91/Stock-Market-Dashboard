@@ -2,14 +2,14 @@ import React, { useContext, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { loginUser } from "../../services/auth.service"
 import { AppContext } from "../../state/app.context"
-import { Box, Button, TextField, Typography, Alert, useTheme } from "@mui/material"
+import { Box, Button, TextField, Typography, Snackbar, Alert, useTheme } from "@mui/material"
 
 export default function Login() {
     const [user, setUser] = useState({
         email: "",
         password: "",
     })
-    const [error, setError] = useState("")
+    const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "error" }) // Snackbar state
     const { setAppState } = useContext(AppContext)
     const navigate = useNavigate()
     const location = useLocation()
@@ -24,7 +24,7 @@ export default function Login() {
 
     const login = async () => {
         if (!user.email || !user.password) {
-            setError("Please provide both email and password.")
+            setSnackbar({ open: true, message: "Please provide both email and password.", severity: "error" })
             return
         }
 
@@ -36,7 +36,15 @@ export default function Login() {
             })
             navigate(location.state?.from.pathname ?? "/home")
         } catch (error) {
-            setError(error.message)
+            let errorMessage = "An error occurred. Check your email and password."
+            if (error.message.includes("auth/invalid-credential")) {
+                errorMessage = "Invalid credentials. Please check your email and password."
+            } else if (error.message.includes("auth/user-not-found")) {
+                errorMessage = "No user found with this email."
+            } else if (error.message.includes("auth/wrong-password")) {
+                errorMessage = "Incorrect password. Please try again."
+            }
+            setSnackbar({ open: true, message: errorMessage, severity: "error" })
         }
     }
 
@@ -60,12 +68,6 @@ export default function Login() {
             <Typography variant="h4" gutterBottom>
                 Login
             </Typography>
-
-            {error && (
-                <Alert severity="error" sx={{ mb: 2, width: "100%" }}>
-                    {error}
-                </Alert>
-            )}
 
             <TextField
                 label="Email"
@@ -108,6 +110,17 @@ export default function Login() {
             >
                 Login
             </Button>
+
+            <Snackbar
+                open={snackbar.open}
+                autoHideDuration={4000}
+                onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+                anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+            >
+                <Alert onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))} severity={snackbar.severity} sx={{ width: "100%" }}>
+                    {snackbar.message}
+                </Alert>
+            </Snackbar>
         </Box>
     )
 }
