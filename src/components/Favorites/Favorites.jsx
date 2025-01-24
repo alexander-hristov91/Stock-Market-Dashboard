@@ -1,4 +1,4 @@
-import { Box, Button, CircularProgress, List, ListItem, ListItemText, Typography, useTheme } from "@mui/material"
+import { Box, Button, CircularProgress, List, ListItem, ListItemText, Snackbar, Alert, Typography, useTheme } from "@mui/material"
 import { useContext, useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { navigateToStockDetails } from "../../services/stock.service"
@@ -9,6 +9,7 @@ export default function Favorites() {
     const { user } = useContext(AppContext)
     const [profileData, setProfileData] = useState(null)
     const [loading, setLoading] = useState(true) // State to manage loading
+    const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" }) // Snackbar state
     const navigate = useNavigate()
     const theme = useTheme() // Get the current theme
 
@@ -25,14 +26,8 @@ export default function Favorites() {
         }
     }, [user])
 
-    // If still loading, show loading spinner
-    if (loading) {
-        return <CircularProgress />
-    }
-
     const handleRemoveStock = async (stock) => {
         if (profileData) {
-            // Remove the stock from the favorites list
             const updatedFavorites = profileData.favorites.filter((item) => item.stock !== stock)
 
             try {
@@ -43,10 +38,10 @@ export default function Favorites() {
                     favorites: updatedFavorites,
                 }))
 
-                alert(`${stock} removed from your portfolio!`)
+                setSnackbar({ open: true, message: `${stock} removed from your portfolio!`, severity: "success" })
             } catch (error) {
                 console.error(error)
-                alert("Failed to remove stock from your portfolio.")
+                setSnackbar({ open: true, message: "Failed to remove stock from your portfolio.", severity: "error" })
             }
         }
     }
@@ -65,7 +60,12 @@ export default function Favorites() {
             color: theme.palette.secondary.contrastText,
         },
     }
-    // console.log("profileData", profileData)
+
+    // If still loading, show loading spinner
+    if (loading) {
+        return <CircularProgress />
+    }
+
     return (
         <>
             {profileData && profileData.favorites && profileData.favorites.length > 0 ? (
@@ -108,6 +108,17 @@ export default function Favorites() {
             ) : (
                 <Typography sx={{ paddingTop: 5 }}>No stocks in your portfolio.</Typography>
             )}
+
+            <Snackbar
+                open={snackbar.open}
+                autoHideDuration={4000}
+                onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+                anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+            >
+                <Alert onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))} severity={snackbar.severity} sx={{ width: "100%" }}>
+                    {snackbar.message}
+                </Alert>
+            </Snackbar>
         </>
     )
 }

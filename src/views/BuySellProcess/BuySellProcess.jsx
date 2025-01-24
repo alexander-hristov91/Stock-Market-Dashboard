@@ -1,11 +1,4 @@
-import { CircularProgress } from "@mui/material"
-import Box from "@mui/material/Box"
-import Button from "@mui/material/Button"
-import Step from "@mui/material/Step"
-import StepContent from "@mui/material/StepContent"
-import StepLabel from "@mui/material/StepLabel"
-import Stepper from "@mui/material/Stepper"
-import Typography from "@mui/material/Typography"
+import { CircularProgress, Snackbar, Alert, Box, Button, Step, StepContent, StepLabel, Stepper, Typography } from "@mui/material"
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { updateUserWallet } from "../../services/users.service"
@@ -18,26 +11,17 @@ import FinalizeStep from "./FinalizeStep"
 import InputStep from "./InputStep"
 import userBankAccountsFake from "./userBankAccountsFake"
 
-/*
-TODO:
-fix styling
-add documentation
-commit
-*/
 export default function BuySellProcess() {
     let { symbol, buySell } = useParams()
-
     const [activeStep, setActiveStep] = useState(0)
     const [shares, setShares] = useState("")
     const [userBankAccounts, setUserBankAccounts] = useState(null)
     const [bankAccount, setBankAccount] = useState(null)
+    const [agree, setAgree] = useState(false)
+    const [alert, setAlert] = useState({ open: false, message: "", severity: "info" }) // Snackbar state
 
     const navigate = useNavigate()
-
-    const [agree, setAgree] = useState(false)
-
     const { data: companyData, loading: loadCompanyOverview } = useGetCompanyOverviewQuery(symbol, { skip: !isSymbolValid(symbol) })
-
     const { userData, loading: loadingUserData } = useUserData()
 
     const { errorText, allSharesAmount, sharePrice } = useMemo(() => {
@@ -55,6 +39,10 @@ export default function BuySellProcess() {
         }
     }, [userData])
 
+    const handleAlertClose = () => {
+        setAlert({ ...alert, open: false })
+    }
+
     const handleBankAccountChange = (id) => {
         const account = userBankAccounts.find(({ accountId }) => accountId === id)
         setBankAccount(account)
@@ -68,39 +56,29 @@ export default function BuySellProcess() {
 
     const handleWalletClick = async () => {
         try {
-            // Update Firebase with the updated wallet list
-            const timestamp = new Date().toISOString() // Get the current time
-
-            console.log("userData", userData)
-            const walletSymbol = userData.wallet.filter(({ stock }) => stock === symbol)[0]
+            const timestamp = new Date().toISOString()
+            const walletSymbol = userData.wallet.find(({ stock }) => stock === symbol)
             let updatedSymbol = null
+
             if (buySell === "BUY") {
-                let newCount = shares
-                if (walletSymbol) {
-                    newCount = Number(walletSymbol.shares) + Number(shares)
-                }
-                console.log("newCount", newCount)
+                const newCount = walletSymbol ? Number(walletSymbol.shares) + Number(shares) : Number(shares)
                 updatedSymbol = { stock: symbol, shares: newCount, addedAt: timestamp, price: sharePrice }
             } else {
-                let newCount = Number(walletSymbol.shares) - Number(shares)
-
+                const newCount = Number(walletSymbol.shares) - Number(shares)
                 if (newCount > 0) {
-                    updatedSymbol = { ...walletSymbol, shares: newCount, price: sharePrice, soldAt: timestamp }
+                    updatedSymbol = { ...walletSymbol, shares: newCount, soldAt: timestamp, price: sharePrice }
                 }
             }
-            const updatedWallet = userData.wallet.filter(({ stock }) => stock !== symbol)
-            if (updatedSymbol) {
-                updatedWallet.push(updatedSymbol)
-            }
 
-            console.log("updatedWallet", updatedWallet)
+            const updatedWallet = userData.wallet.filter(({ stock }) => stock !== symbol)
+            if (updatedSymbol) updatedWallet.push(updatedSymbol)
 
             await updateUserWallet(userData.uid, updatedWallet)
-            const alertText = buySell === "BUY" ? "added to wallet!" : "removed from wallet!"
-            alert(`${symbol} ${alertText}`)
+            const actionText = buySell === "BUY" ? "added to your wallet!" : "removed from your wallet!"
+            setAlert({ open: true, message: `${symbol} successfully ${actionText}`, severity: "success" })
         } catch (error) {
             console.error(error)
-            alert("Failed to update wallet.")
+            setAlert({ open: true, message: "Failed to update wallet. Please try again later.", severity: "error" })
         }
     }
 
@@ -122,24 +100,23 @@ export default function BuySellProcess() {
         setAgree(checked)
     }
 
-    const buySteps = [
-        { label: `Buy ${symbol} shares`, step: "input", nexButtonText: "Continue" },
-        { label: "Approve details", step: "details", nexButtonText: "BUY" },
-        { label: "Review", step: "summary", nexButtonText: "Wallet" },
-    ]
-
-    const sellSteps = [
-        { label: `Sell ${symbol} shares`, step: "input", nexButtonText: "Continue" },
-        { label: "Approve details", step: "details", nexButtonText: "SELL" },
-        { label: "Review and finalize", step: "summary", nexButtonText: "Wallet" },
-    ]
-
-    const steps = buySell === "BUY" ? buySteps : sellSteps
+    const steps =
+        buySell === "BUY"
+            ? [
+                  { label: `Buy ${symbol} shares`, step: "input", nexButtonText: "Continue" },
+                  { label: "Approve details", step: "details", nexButtonText: "BUY" },
+                  { label: "Review", step: "summary", nexButtonText: "Wallet" },
+              ]
+            : [
+                  { label: `Sell ${symbol} shares`, step: "input", nexButtonText: "Continue" },
+                  { label: "Approve details", step: "details", nexButtonText: "SELL" },
+                  { label: "Review and finalize", step: "summary", nexButtonText: "Wallet" },
+              ]
 
     if (loadingUserData || loadCompanyOverview || !bankAccount) {
         return (
             <Box>
-                <Typography variant="body1"> Loading User and Company Data </Typography>
+                <Typography variant="body1">Loading User and Company Data...</Typography>
                 <CircularProgress sx={{ display: "block", margin: "auto" }} />
             </Box>
         )
@@ -153,32 +130,24 @@ export default function BuySellProcess() {
                         <StepLabel optional={index === steps.length - 1 ? <Typography variant="caption">Last step</Typography> : null}>{step.label}</StepLabel>
                         <StepContent>
                             {step.step === "input" && (
-                                <Box key={step.label}>
-                                    <InputStep
-                                        params={{
-                                            bankAccount,
-                                            userBankAccounts,
-                                            handleBankAccountChange,
-                                            shares,
-                                            errorText,
-                                            companyData,
-                                            sharePrice,
-                                            allSharesAmount,
-                                            handleSharesChange,
-                                        }}
-                                    />
-                                </Box>
+                                <InputStep
+                                    params={{
+                                        bankAccount,
+                                        userBankAccounts,
+                                        handleBankAccountChange,
+                                        shares,
+                                        errorText,
+                                        companyData,
+                                        sharePrice,
+                                        allSharesAmount,
+                                        handleSharesChange,
+                                    }}
+                                />
                             )}
                             {step.step === "details" && (
-                                <Box key={step.label}>
-                                    <DetailsStep params={{ symbol, shares, buySell, companyData, bankAccount, sharePrice, allSharesAmount, agree, onAgreeClick }} />
-                                </Box>
+                                <DetailsStep params={{ symbol, shares, buySell, companyData, bankAccount, sharePrice, allSharesAmount, agree, onAgreeClick }} />
                             )}
-                            {step.step === "summary" && (
-                                <Box key={step.label}>
-                                    <FinalizeStep params={{ symbol, shares, buySell, companyData, bankAccount, sharePrice, allSharesAmount }} />
-                                </Box>
-                            )}
+                            {step.step === "summary" && <FinalizeStep params={{ symbol, shares, buySell, companyData, bankAccount, sharePrice, allSharesAmount }} />}
                             <Box sx={{ mb: 2 }}>
                                 <Button
                                     variant="contained"
@@ -188,16 +157,23 @@ export default function BuySellProcess() {
                                 >
                                     {step.nexButtonText}
                                 </Button>
-                                {index !== 0 && step.step !== "summary" ? (
+                                {index !== 0 && step.step !== "summary" && (
                                     <Button onClick={handleBack} sx={{ mt: 1, mr: 1 }}>
                                         Back
                                     </Button>
-                                ) : null}
+                                )}
                             </Box>
                         </StepContent>
                     </Step>
                 ))}
             </Stepper>
+
+            {/* Snackbar for Alerts */}
+            <Snackbar open={alert.open} autoHideDuration={4000} onClose={handleAlertClose} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
+                <Alert onClose={handleAlertClose} severity={alert.severity} sx={{ width: "100%" }}>
+                    {alert.message}
+                </Alert>
+            </Snackbar>
         </Box>
     )
 }
