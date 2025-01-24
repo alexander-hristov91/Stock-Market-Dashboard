@@ -3,6 +3,7 @@ import { AppContext } from "../../state/app.context"
 import { getUserDataForProfile, updateUserData } from "../../services/users.service"
 import { logoutUser } from "../../services/auth.service"
 import { useNavigate } from "react-router-dom"
+import { Avatar, Box, Button, Card, CardContent, CircularProgress, Grid, TextField, Typography } from "@mui/material"
 
 const Profile = () => {
     const { user, userData, setAppState } = useContext(AppContext)
@@ -15,11 +16,13 @@ const Profile = () => {
         avatar: "",
     })
     const navigate = useNavigate()
+
     const logout = async () => {
         await logoutUser()
         setAppState({ user: null, userData: null })
         navigate("/login")
     }
+
     useEffect(() => {
         if (user) {
             const fetchData = async () => {
@@ -32,7 +35,7 @@ const Profile = () => {
                     lastname: userData?.lastname || "",
                     avatar: userData?.avatar || "",
                 })
-                // Update AppContext with the latest user data
+
                 setAppState((prevState) => ({
                     ...prevState,
                     userData: userData,
@@ -55,87 +58,130 @@ const Profile = () => {
         try {
             const updatedData = { ...formData }
             await updateUserData(user.uid, updatedData)
-            setProfileData(updatedData) // Update displayed profile data
+            setProfileData(updatedData)
             setAppState((prevState) => ({
                 ...prevState,
                 userData: updatedData,
             }))
-            setIsEditing(false) // Exit edit mode
+            setIsEditing(false)
         } catch (error) {
             console.error("Error updating profile:", error)
         }
     }
 
     if (!profileData) {
-        return <div>Loading...</div>
+        return (
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "100vh",
+                }}
+            >
+                <CircularProgress />
+            </Box>
+        )
     }
 
-    console.log("AppContext userData:", userData)
-
     return (
-        <div>
-            <h1>{profileData.username}&apos;s Profile</h1>
-            {/* Avatar section */}
-            <div style={{ textAlign: "center", marginBottom: "20px" }}>
-                {profileData.avatar ? (
-                    <img
-                        src={profileData.avatar}
+        <Card
+            sx={{
+                maxWidth: 600,
+                margin: "auto",
+                padding: 4,
+                boxShadow: 3,
+                borderRadius: 2,
+                mt: 4,
+            }}
+        >
+            <CardContent>
+                <Box sx={{ textAlign: "center", mb: 3 }}>
+                    <Avatar
+                        src={profileData.avatar || "https://via.placeholder.com/150"}
                         alt="Avatar"
-                        style={{
-                            width: "150px",
-                            height: "150px",
-                            borderRadius: "50%",
-                            objectFit: "cover",
+                        sx={{
+                            width: 150,
+                            height: 150,
+                            margin: "auto",
                             border: "2px solid #ccc",
                         }}
                     />
-                ) : (
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                        <img
-                            src="https://via.placeholder.com/150"
-                            alt="Placeholder Avatar"
-                            style={{
-                                width: "150px",
-                                height: "150px",
-                                borderRadius: "50%",
-                                objectFit: "cover",
-                                border: "2px dashed #ccc",
+                    {!profileData.avatar && (
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                color: "text.secondary",
+                                mt: 1,
+                                fontStyle: "italic",
                             }}
-                        />
-                        <p style={{ color: "#888", fontStyle: "italic", marginTop: "10px" }}>You can add a profile picture through Edit Profile to personalize your account.</p>
-                    </div>
-                )}
-            </div>
+                        >
+                            Add a profile picture to personalize your account.
+                        </Typography>
+                    )}
+                </Box>
+                <Typography variant="h4" textAlign="center" gutterBottom>
+                    {profileData.username}&apos;s Profile
+                </Typography>
 
-            {isEditing ? (
-                <form onSubmit={handleSubmit}>
-                    <div>
-                        <label htmlFor="username">Username:</label>
-                        <input id="username" type="text" name="username" value={formData.username} onChange={handleChange} />
-                    </div>
-                    <div>
-                        <label htmlFor="firstname">First Name:</label>
-                        <input id="firstname" type="text" name="firstname" value={formData.firstname} onChange={handleChange} />
-                    </div>
-                    <div>
-                        <label htmlFor="lastname">Last Name:</label>
-                        <input id="lastname" type="text" name="lastname" value={formData.lastname} onChange={handleChange} />
-                    </div>
-                    <div>
-                        <label htmlFor="avatar">Avatar URL:</label>
-                        <input id="avatar" type="text" name="avatar" value={formData.avatar} onChange={handleChange} placeholder="Enter a valid image URL" />
-                    </div>
-                    <button type="submit">Save</button>
-                </form>
-            ) : (
-                <>
-                    <p>First Name: {profileData.firstname}</p>
-                    <p>Last Name: {profileData.lastname}</p>
-                    <p>Email: {profileData.email}</p>
-                    <button onClick={() => setIsEditing(true)}>Edit Profile</button>
-                </>
-            )}
-        </div>
+                {isEditing ? (
+                    <form onSubmit={handleSubmit}>
+                        <Grid container spacing={2}>
+                            <Grid item xs={12}>
+                                <TextField fullWidth label="Username" name="username" value={formData.username} onChange={handleChange} variant="outlined" />
+                            </Grid>
+                            <Grid item xs={12}>
+                                <TextField fullWidth label="First Name" name="firstname" value={formData.firstname} onChange={handleChange} variant="outlined" />
+                            </Grid>
+                            <Grid item xs={12}>
+                                <TextField fullWidth label="Last Name" name="lastname" value={formData.lastname} onChange={handleChange} variant="outlined" />
+                            </Grid>
+                            <Grid item xs={12}>
+                                <TextField
+                                    fullWidth
+                                    label="Avatar URL"
+                                    name="avatar"
+                                    value={formData.avatar}
+                                    onChange={handleChange}
+                                    variant="outlined"
+                                    placeholder="Enter a valid image URL"
+                                />
+                            </Grid>
+                            <Grid item xs={12}>
+                                <Button type="submit" variant="contained" color="primary" fullWidth>
+                                    Save Changes
+                                </Button>
+                            </Grid>
+                            <Grid item xs={12}>
+                                <Button onClick={() => setIsEditing(false)} variant="outlined" color="secondary" fullWidth>
+                                    Cancel
+                                </Button>
+                            </Grid>
+                        </Grid>
+                    </form>
+                ) : (
+                    <>
+                        <Typography variant="body1">First Name: {profileData.firstname}</Typography>
+                        <Typography variant="body1">Last Name: {profileData.lastname}</Typography>
+                        <Typography variant="body1">Email: {profileData.email}</Typography>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                mt: 3,
+                            }}
+                        >
+                            <Button onClick={() => setIsEditing(true)} variant="contained" color="primary">
+                                Edit Profile
+                            </Button>
+                            <Button onClick={logout} variant="outlined" color="error">
+                                Logout
+                            </Button>
+                        </Box>
+                    </>
+                )}
+            </CardContent>
+        </Card>
     )
 }
 
