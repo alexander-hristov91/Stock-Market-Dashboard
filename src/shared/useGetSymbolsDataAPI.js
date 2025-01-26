@@ -1,26 +1,7 @@
 import _ from "lodash"
 import { useCallback, useEffect, useState } from "react"
 import getTotalMaxAndMinDates from "../utils/getTotalMaxAndMinDates"
-import { useGetSymbolDataQuery } from "./dataApiSlice"
-import { isAPIFrequencyValid, isSymbolValid } from "./validations"
-
-/*
-
-Review again tomorrow
-
-The main reason these hook and caching exist is because the selectedSymbols is an array of symbols.
-A lot of logic that is present in Chart and DataTable depend on that fact and utilizes it to support multiple data entires which is beneficial.
-
-Since selectedSymbols is an array, the newSymbol is found by getting the extra symbol compared to localSelectedSymbols. That way a future sorting will not break it.
-In the case that the symbol does not change, the previous value is stored in prevSymbol. Can I avoid this by not setting newSymbol to null???
-
-cachedSymbols stores the 
-
-can I rework that so that the useGetSymbolDataQuery is called multiple times for each symbol and storing the data inside a state array?
-
-I don't like the way the caching and is structured and the way the hook is. It is horribly complicated and hard to understand. 
-I need to redo it in a way that is easily understandable and scalable. !!!!!!!!!!!!!!!!!
-*/
+import useDynamicDataAPI from "./useDynamicDataAPI"
 
 const useGetSymbolsDataAPI = (selectedSymbols, frequency) => {
     const [localSelectedSymbols, setLocalSelectedSymbols] = useState([])
@@ -29,10 +10,7 @@ const useGetSymbolsDataAPI = (selectedSymbols, frequency) => {
     const [cachedSymbols, setCachedSymbols] = useState({})
     const [decoratedData, setDecoratedData] = useState(null)
 
-    const response = useGetSymbolDataQuery(
-        { symbol: newSymbol ? newSymbol : prevSymbol, frequency },
-        { skip: !isSymbolValid(newSymbol ? newSymbol : prevSymbol) || !isAPIFrequencyValid(frequency) },
-    )
+    const response = useDynamicDataAPI(newSymbol ? newSymbol : prevSymbol, frequency)
 
     const getCashKey = useCallback((symbol, frequency) => `${symbol}-${frequency}`, [])
 
