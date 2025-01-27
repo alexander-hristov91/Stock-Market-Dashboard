@@ -68,11 +68,7 @@ const Header = () => {
         return <div>Loading...</div>
     }
 
-    const menuItems = [
-        { to: "/home", label: "Home" },
-        { to: "/favorites", label: "Favorites" },
-        { to: "/wallet", label: "Wallet" },
-    ]
+    const menuItems = [{ to: "/home", label: "Home" }]
 
     return (
         <AppBar position="sticky" sx={{ display: "flex", flexDirection: "row", width: "100%" }}>
@@ -99,6 +95,12 @@ const Header = () => {
                             ))}
                             {user && (
                                 <>
+                                    <ListItem button onClick={() => navigate("/favorites")}>
+                                        <ListItemText primary="Favorites" />
+                                    </ListItem>
+                                    <ListItem button onClick={() => navigate("/wallet")}>
+                                        <ListItemText primary="Wallet" />
+                                    </ListItem>
                                     <ListItem button onClick={() => logout()}>
                                         <ListItemText primary="Log Out" />
                                     </ListItem>
@@ -126,30 +128,56 @@ const Header = () => {
                         </NavLink>
                     ))}
                     {user && (
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                            {/* Only Profile dropdown inside the menu */}
-                            <div
-                                style={{
-                                    color: isProfileActive ? "#ffffff" : "#cccccc",
-                                    fontWeight: isProfileActive ? "bold" : "normal",
-                                    textDecoration: isProfileActive ? "underline" : "none",
+                        <>
+                            <NavLink
+                                to="/favorites"
+                                style={({ isActive }) => ({
+                                    color: isActive ? "#ffffff" : "#cccccc",
+                                    fontWeight: isActive ? "bold" : "normal",
+                                    textDecoration: isActive ? "underline" : "none",
                                     padding: "0.5rem",
-                                    cursor: "pointer",
-                                }}
-                                onClick={handleMenuClick}
+                                })}
                             >
-                                Profile
+                                Favorites
+                            </NavLink>
+                            <NavLink
+                                to="/wallet"
+                                style={({ isActive }) => ({
+                                    color: isActive ? "#ffffff" : "#cccccc",
+                                    fontWeight: isActive ? "bold" : "normal",
+                                    textDecoration: isActive ? "underline" : "none",
+                                    padding: "0.5rem",
+                                })}
+                            >
+                                Wallet
+                            </NavLink>
+                            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                {/* Only Profile dropdown inside the menu */}
+                                <div
+                                    style={{
+                                        color: isProfileActive ? "#ffffff" : "#cccccc",
+                                        fontWeight: isProfileActive ? "bold" : "normal",
+                                        textDecoration: isProfileActive ? "underline" : "none",
+                                        padding: "0.5rem",
+                                        cursor: "pointer",
+                                    }}
+                                    onClick={handleMenuClick}
+                                >
+                                    Profile
+                                </div>
+                                <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
+                                    <MenuItem onClick={() => navigate("/profile")}>Edit Profile</MenuItem>
+                                    <MenuItem onClick={() => logout()}>LogOut</MenuItem>
+                                </Menu>
+                                <Avatar src={localUserData?.avatar || ""} alt="User Avatar" sx={{ width: 40, height: 40 }} />
                             </div>
-                            <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
-                                <MenuItem onClick={() => navigate("/profile")}>Edit Profile</MenuItem>
-                                <MenuItem onClick={() => logout()}>LogOut</MenuItem>
-                            </Menu>
-                            <Avatar src={localUserData?.avatar || ""} alt="User Avatar" sx={{ width: 40, height: 40 }} />
-                        </div>
+                        </>
                     )}
-                    <IconButton sx={{ border: "1px solid white", borderRadius: "5px" }} onClick={changeThemeHandler}>
-                        {mode === "light" ? <NightsStayIcon htmlColor="white" /> : <LightModeIcon htmlColor="white" />}
-                    </IconButton>
+                    {!user && (
+                        <IconButton sx={{ border: "1px solid white", borderRadius: "5px" }} onClick={changeThemeHandler}>
+                            {mode === "light" ? <NightsStayIcon htmlColor="white" /> : <LightModeIcon htmlColor="white" />}
+                        </IconButton>
+                    )}
                 </nav>
             )}
         </AppBar>
