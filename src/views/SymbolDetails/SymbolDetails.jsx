@@ -6,9 +6,8 @@ import { DATE_FORMAT, DEFAULT_FREQUENCY, DEFAULT_SPAN } from "../../app/constant
 import Chart from "../../components/Chart/Chart"
 import Dates from "../../components/Dates/Dates"
 import SymbolAnalysis from "../../components/SymbolAnalysis/SymbolAnalysis"
-
-// import useGetSymbolsData from "../../shared/useGetSymbolsData"
-import useGetSymbolsDataAPI from "../../shared/useGetSymbolsDataAPI"
+import useGetSymbolsData from "../../shared/useGetSymbolsData"
+// import useGetSymbolsDataAPI from "../../shared/useGetSymbolsDataAPI"
 import Frequencies from "./Frequencies"
 import TimeRanges from "./TimeRanges"
 
@@ -25,10 +24,10 @@ const SymbolDetails = () => {
     const memoSymbol = useMemo(() => [symbol], [symbol])
 
     // Old version - uses the redux store
-    // const { data: symbolsDetails, loading: loadingSymbolsDetails, error: errorSymbolsDetails } = useGetSymbolsData(memoSymbol, frequency)
+    const { data: symbolsDetails, loading: loadingSymbolsDetails, error: errorSymbolsDetails } = useGetSymbolsData(memoSymbol, frequency)
 
     // New version - uses the RTK Query - taking advantage of the auto caching
-    const { data: symbolsDetails, isLoading: loadingSymbolsDetails } = useGetSymbolsDataAPI(memoSymbol, frequency)
+    // const { data: symbolsDetails, isLoading: loadingSymbolsDetails } = useGetSymbolsDataAPI(memoSymbol, frequency)
 
     useEffect(() => {
         if (!symbolsDetails || !fromDate || !toDate) return

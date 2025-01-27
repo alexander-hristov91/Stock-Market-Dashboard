@@ -3,7 +3,7 @@ import axios from "axios"
 import _ from "lodash"
 import { ALEX_SECRET_KEY } from "../../config"
 import { objectKeysFormatter } from "../utils/objectKeysFormatter"
-import { isAPIFrequencyValid, isSearchInputValid, isSymbolValid } from "./validations"
+import { isSearchInputValid, isSymbolValid } from "./validations"
 
 import { ERROR_TYPE, FREQUENCIES, FUNCTIONS, TIME_SERIES } from "../app/constants"
 import searchResults from "../app/SavedData/Search/searchResults.json"
@@ -226,25 +226,103 @@ export const dataApiSlice = createApi({
                 return { severity: "warning", ...error }
             },
         }),
-        getSymbolData: build.query({
-            query: ({ symbol, frequency }) => {
+        getMonthlySymbolData: build.query({
+            query: (symbol) => {
                 if (fakeData) return null
-                if (!isSymbolValid(symbol) || !isAPIFrequencyValid(frequency)) return { error: "Invalid symbol", params: symbol }
-                const frequencyFunction = frequency === FREQUENCIES.DAILY ? FUNCTIONS.DAILY : frequency === FREQUENCIES.WEEKLY ? FUNCTIONS.WEEKLY : FUNCTIONS.MONTHLY
+                if (!isSymbolValid(symbol)) return { error: "Invalid symbol", params: symbol }
 
-                const params = { function: frequencyFunction, symbol: symbol }
-                return { url: `?function=${frequencyFunction}&symbol=${symbol.toUpperCase()}&apikey=${secretKey}`, params }
+                const params = { function: FUNCTIONS.MONTHLY, symbol: symbol }
+                return { url: `?function=${FUNCTIONS.MONTHLY}&symbol=${symbol.toUpperCase()}&apikey=${secretKey}`, params }
             },
 
-            transformResponse: (response, meta, { symbol, frequency }) => {
+            transformResponse: (response, meta, symbol) => {
                 try {
                     // For testing critical errors
                     // if (1 == 1) throw new Error("searchSymbols failed")
 
-                    if (fakeData) response = getFakeData(symbol, frequency)
-                    const formatter = frequency === FREQUENCIES.DAILY ? TIME_SERIES.DAILY : frequency === FREQUENCIES.WEEKLY ? TIME_SERIES.WEEKLY : TIME_SERIES.MONTHLY
+                    if (fakeData) response = getFakeData(symbol, "monthly")
 
-                    return symbolDataFormatter(response, formatter, frequency)
+                    return symbolDataFormatter(response, TIME_SERIES.MONTHLY, "monthly")
+                } catch (error) {
+                    // Name the error, so we can consistently listen for it in errorMiddleware
+                    throw new Error(ERROR_TYPE.CRITICAL)
+                }
+            },
+
+            transformErrorResponse: (error, meta) => {
+                if (fakeError) {
+                    const {
+                        queryReturn: { params },
+                    } = error
+                    return {
+                        severity: "warning",
+                        key: getErrorKey(params),
+                        type: ERROR_TYPE.PARTIAL,
+                        message: `Error getting results for ${params.symbol}`,
+                        params,
+                    }
+                }
+                // 'error' | 'info' | 'success' | 'warning'
+                return { severity: "warning", ...error }
+            },
+        }),
+        getWeeklySymbolData: build.query({
+            query: (symbol) => {
+                if (fakeData) return null
+                if (!isSymbolValid(symbol)) return { error: "Invalid symbol", params: symbol }
+
+                const params = { function: FUNCTIONS.WEEKLY, symbol: symbol }
+                return { url: `?function=${FUNCTIONS.WEEKLY}&symbol=${symbol.toUpperCase()}&apikey=${secretKey}`, params }
+            },
+
+            transformResponse: (response, meta, symbol) => {
+                try {
+                    // For testing critical errors
+                    // if (1 == 1) throw new Error("searchSymbols failed")
+
+                    if (fakeData) response = getFakeData(symbol, "weekly")
+
+                    return symbolDataFormatter(response, TIME_SERIES.WEEKLY, "weekly")
+                } catch (error) {
+                    // Name the error, so we can consistently listen for it in errorMiddleware
+                    throw new Error(ERROR_TYPE.CRITICAL)
+                }
+            },
+
+            transformErrorResponse: (error, meta) => {
+                if (fakeError) {
+                    const {
+                        queryReturn: { params },
+                    } = error
+                    return {
+                        severity: "warning",
+                        key: getErrorKey(params),
+                        type: ERROR_TYPE.PARTIAL,
+                        message: `Error getting results for ${params.symbol}`,
+                        params,
+                    }
+                }
+                // 'error' | 'info' | 'success' | 'warning'
+                return { severity: "warning", ...error }
+            },
+        }),
+        getDailySymbolData: build.query({
+            query: (symbol) => {
+                if (fakeData) return null
+                if (!isSymbolValid(symbol)) return { error: "Invalid symbol", params: symbol }
+
+                const params = { function: FUNCTIONS.DAILY, symbol: symbol }
+                return { url: `?function=${FUNCTIONS.DAILY}&symbol=${symbol.toUpperCase()}&apikey=${secretKey}`, params }
+            },
+
+            transformResponse: (response, meta, symbol) => {
+                try {
+                    // For testing critical errors
+                    // if (1 == 1) throw new Error("searchSymbols failed")
+
+                    if (fakeData) response = getFakeData(symbol, "daily")
+
+                    return symbolDataFormatter(response, TIME_SERIES.DAILY, "daily")
                 } catch (error) {
                     // Name the error, so we can consistently listen for it in errorMiddleware
                     throw new Error(ERROR_TYPE.CRITICAL)
@@ -313,4 +391,4 @@ export const dataApiSlice = createApi({
 
 // Hooks are auto-generated by RTK-Query
 // Same as `dataApiSlice.endpoints.getQuotes.useQuery`
-export const { useSearchSymbolsQuery, useGetSymbolDataQuery, useGetCompanyOverviewQuery } = dataApiSlice
+export const { useSearchSymbolsQuery, useGetCompanyOverviewQuery, useGetDailySymbolDataQuery, useGetWeeklySymbolDataQuery, useGetMonthlySymbolDataQuery } = dataApiSlice
