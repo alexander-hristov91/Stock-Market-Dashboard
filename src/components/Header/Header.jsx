@@ -1,23 +1,25 @@
 import LightModeIcon from "@mui/icons-material/LightMode"
 import NightsStayIcon from "@mui/icons-material/NightsStay"
-import { AppBar, Avatar, IconButton, Menu, MenuItem, useColorScheme } from "@mui/material"
+import { AppBar, Avatar, IconButton, Menu, MenuItem, Drawer, List, ListItem, ListItemText, useColorScheme, useMediaQuery, useTheme } from "@mui/material"
 import React, { useCallback, useContext, useEffect, useState } from "react"
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom"
 import { logoutUser } from "../../services/auth.service"
 import { getUserDataForHeader } from "../../services/users.service"
 import { AppContext } from "../../state/app.context"
-// import { getUserData } from "../../services/user.service"; // Import your getUserData function
 
 const Header = () => {
     const { user, userData, setAppState } = useContext(AppContext)
     const { mode, setMode } = useColorScheme()
     const navigate = useNavigate()
-    const location = useLocation() // To check the current route
+    const location = useLocation()
 
     const [anchorEl, setAnchorEl] = useState(null) // State for the dropdown menu
     const [loadingUserData, setLoadingUserData] = useState(true) // Loading state for user data
-
     const [localUserData, setLocalUserData] = useState(userData)
+    const [drawerOpen, setDrawerOpen] = useState(false) // State to control the Drawer visibility
+
+    const theme = useTheme()
+    const isMobile = useMediaQuery(theme.breakpoints.down("sm")) // Detect mobile screens
 
     useEffect(() => {
         setLocalUserData(userData)
@@ -25,22 +27,20 @@ const Header = () => {
 
     useEffect(() => {
         if (user && !userData) {
-            // Fetch user data if user exists and userData is not yet loaded
             const fetchUserData = async () => {
                 try {
                     const data = await getUserDataForHeader(user.uid)
                     setAppState({ user, userData: data })
-                    // console.log("Fetched userData:", data)
                 } catch (error) {
-                    // console.error("Error fetching user data:", error)
+                    console.error("Error fetching user data:", error)
                 } finally {
-                    setLoadingUserData(false) // Mark loading as complete
+                    setLoadingUserData(false)
                 }
             }
 
             fetchUserData()
         } else {
-            setLoadingUserData(false) // No user or userData already loaded
+            setLoadingUserData(false)
         }
     }, [user, userData, setAppState])
 
@@ -62,134 +62,96 @@ const Header = () => {
         setAnchorEl(null)
     }
 
-    const isProfileActive = location.pathname === "/profile" // Check if the current route is /profile
+    const isProfileActive = location.pathname === "/profile"
 
     if (loadingUserData) {
-        return <div>Loading...</div> // Add a loading state while user data is being fetched
+        return <div>Loading...</div>
     }
-    // console.log("Header rendering - userData:", userData)
+
+    const menuItems = [
+        { to: "/home", label: "Home" },
+        { to: "/favorites", label: "Favorites" },
+        { to: "/wallet", label: "Wallet" },
+    ]
+
     return (
-        <AppBar
-            position="sticky"
-            sx={{
-                display: "flex",
-                flexDirection: "row",
-                width: "100vw",
-                maxWidth: "100vw",
-                minWidth: "100vw",
-            }}
-        >
+        <AppBar position="sticky" sx={{ display: "flex", flexDirection: "row", width: "100%" }}>
             <Link to="/home">
-                <div
-                    style={{
-                        textAlign: "center",
-                        margin: "0.5rem",
-                        color: "#ffffff",
-                        fontFamily: "'Roboto', sans-serif",
-                    }}
-                >
-                    <h4
-                        style={{
-                            fontSize: "1.5rem",
-                            fontWeight: "bold",
-                            letterSpacing: "2px",
-                            margin: "0",
-                        }}
-                    >
-                        Stock Market Dashboard
-                    </h4>
-                    <h6
-                        style={{
-                            fontSize: "1rem",
-                            fontWeight: "lighter",
-                            margin: "0",
-                            color: "#cccccc",
-                            letterSpacing: "1px",
-                        }}
-                    >
-                        Where stocks meet interactivity.
-                    </h6>
+                <div style={{ textAlign: "center", margin: "0.5rem", color: "#ffffff", fontFamily: "'Roboto', sans-serif" }}>
+                    <h4 style={{ fontSize: "1.5rem", fontWeight: "bold", letterSpacing: "2px", margin: "0" }}>Stock Market Dashboard</h4>
+                    <h6 style={{ fontSize: "1rem", fontWeight: "lighter", margin: "0", color: "#cccccc", letterSpacing: "1px" }}>Where stocks meet interactivity.</h6>
                 </div>
             </Link>
-            <nav>
-                <NavLink
-                    to="/home"
-                    end
-                    style={({ isActive }) => ({
-                        color: isActive ? "#ffffff" : "#cccccc",
-                        fontWeight: isActive ? "bold" : "normal",
-                        textDecoration: isActive ? "underline" : "none", // underline when active
-                        padding: "0.5rem",
-                    })}
-                >
-                    Home
-                </NavLink>
-                <br />
-                {user && (
-                    <>
+
+            {/* Show Hamburger icon and Drawer on Mobile */}
+            {isMobile ? (
+                <>
+                    <IconButton onClick={() => setDrawerOpen(true)} sx={{ color: "white" }}>
+                        ☰
+                    </IconButton>
+
+                    <Drawer anchor="left" open={drawerOpen} onClose={() => setDrawerOpen(false)}>
+                        <List>
+                            {menuItems.map((item) => (
+                                <ListItem button key={item.to} onClick={() => navigate(item.to)}>
+                                    <ListItemText primary={item.label} />
+                                </ListItem>
+                            ))}
+                            {user && (
+                                <>
+                                    <ListItem button onClick={() => logout()}>
+                                        <ListItemText primary="Log Out" />
+                                    </ListItem>
+                                </>
+                            )}
+                        </List>
+                    </Drawer>
+                </>
+            ) : (
+                // Show navigation links on larger screens
+                <nav>
+                    {menuItems.map((item) => (
                         <NavLink
-                            to="/favorites"
+                            key={item.to}
+                            to={item.to}
+                            end
                             style={({ isActive }) => ({
                                 color: isActive ? "#ffffff" : "#cccccc",
                                 fontWeight: isActive ? "bold" : "normal",
-                                textDecoration: isActive ? "underline" : "none", // underline when active
+                                textDecoration: isActive ? "underline" : "none",
                                 padding: "0.5rem",
                             })}
                         >
-                            Favorites
+                            {item.label}
                         </NavLink>
-                        <br />
-                        <NavLink
-                            to="/wallet"
-                            style={({ isActive }) => ({
-                                color: isActive ? "#ffffff" : "#cccccc",
-                                fontWeight: isActive ? "bold" : "normal",
-                                textDecoration: isActive ? "underline" : "none", // underline when active
-                                padding: "0.5rem",
-                            })}
-                        >
-                            Wallet
-                        </NavLink>
-                        <br />
+                    ))}
+                    {user && (
                         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                            {/* Only Profile dropdown inside the menu */}
                             <div
                                 style={{
-                                    color: isProfileActive ? "#ffffff" : "#cccccc", // Match active state
+                                    color: isProfileActive ? "#ffffff" : "#cccccc",
                                     fontWeight: isProfileActive ? "bold" : "normal",
-                                    textDecoration: isProfileActive ? "underline" : "none", // underline when active
+                                    textDecoration: isProfileActive ? "underline" : "none",
                                     padding: "0.5rem",
                                     cursor: "pointer",
                                 }}
-                                onClick={handleMenuClick} // Open the dropdown menu
+                                onClick={handleMenuClick}
                             >
                                 Profile
                             </div>
                             <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
-                                <MenuItem
-                                    onClick={() => {
-                                        navigate("/profile") // Navigate to profile
-                                        handleMenuClose()
-                                    }}
-                                >
-                                    Edit Profile
-                                </MenuItem>
-                                <MenuItem
-                                    onClick={() => {
-                                        logout()
-                                        handleMenuClose()
-                                    }}
-                                >
-                                    LogOut
-                                </MenuItem>
+                                <MenuItem onClick={() => navigate("/profile")}>Edit Profile</MenuItem>
+                                <MenuItem onClick={() => logout()}>LogOut</MenuItem>
                             </Menu>
                             <Avatar src={localUserData?.avatar || ""} alt="User Avatar" sx={{ width: 40, height: 40 }} />
                         </div>
-                    </>
-                )}
-                <IconButton sx={{ border: "1px solid white", borderRadius: "5px" }} onClick={changeThemeHandler}>
-                    {mode === "light" ? <NightsStayIcon htmlColor="white" /> : <LightModeIcon htmlColor="white" />}
-                </IconButton>
-            </nav>
+                    )}
+                    <IconButton sx={{ border: "1px solid white", borderRadius: "5px" }} onClick={changeThemeHandler}>
+                        {mode === "light" ? <NightsStayIcon htmlColor="white" /> : <LightModeIcon htmlColor="white" />}
+                    </IconButton>
+                </nav>
+            )}
         </AppBar>
     )
 }
