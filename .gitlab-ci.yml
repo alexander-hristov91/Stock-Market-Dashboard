@@ -10,12 +10,13 @@ pages:
     script:
         - npm install
         - npm run build
-        - mv dist/* public/ # Move the contents of dist to public
-        - cp public/index.html public/404.html # Add this line to handle unknown routes
+        - rm -rf public/*  # Clean the public directory
+        - mv dist/* public/  # Move the contents of dist to public
+        - cp public/index.html public/404.html  # Handle unknown routes
     artifacts:
         paths:
-            - public # GitLab pages serve from a 'public' directory
+            - public
         expire_in: "900"
     only:
-        - master # run on master branch
+        - master
         - main
