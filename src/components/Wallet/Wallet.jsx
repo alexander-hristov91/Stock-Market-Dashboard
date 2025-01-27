@@ -118,7 +118,7 @@ export default function Wallet() {
                     </List>
                 </Box>
             ) : (
-                <Typography sx={{ textAlign: "center", marginTop: "2rem" }}>No stocks in your portfolio.</Typography>
+                <Typography sx={{ textAlign: "center", marginTop: "2rem" }}>No stocks in your wallet.</Typography>
             )}
 
             {/* Snackbar for alerts */}
