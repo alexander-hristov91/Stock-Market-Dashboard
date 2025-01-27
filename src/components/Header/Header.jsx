@@ -93,6 +93,7 @@ const Header = () => {
                                     <ListItemText primary={item.label} />
                                 </ListItem>
                             ))}
+
                             {user && (
                                 <>
                                     <ListItem button onClick={() => navigate("/favorites")}>
@@ -173,11 +174,14 @@ const Header = () => {
                             </div>
                         </>
                     )}
-                    {!user && (
+                    <IconButton sx={{ border: "1px solid white", borderRadius: "5px" }} onClick={changeThemeHandler}>
+                        {mode === "light" ? <NightsStayIcon htmlColor="white" /> : <LightModeIcon htmlColor="white" />}
+                    </IconButton>
+                    {/* {!user && (
                         <IconButton sx={{ border: "1px solid white", borderRadius: "5px" }} onClick={changeThemeHandler}>
                             {mode === "light" ? <NightsStayIcon htmlColor="white" /> : <LightModeIcon htmlColor="white" />}
                         </IconButton>
-                    )}
+                    )} */}
                 </nav>
             )}
         </AppBar>
