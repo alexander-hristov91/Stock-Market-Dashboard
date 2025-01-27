@@ -2,7 +2,7 @@ import { useContext, useState } from "react"
 import { registerUser } from "../../services/auth.service"
 import { AppContext } from "../../state/app.context"
 import { createUserProfile } from "../../services/users.service.js"
-import { Box, TextField, Button, Typography, Grid, Paper } from "@mui/material"
+import { Box, TextField, Button, Typography, Grid, Paper, LinearProgress } from "@mui/material"
 
 export default function Register() {
     const [user, setUser] = useState({
@@ -13,8 +13,11 @@ export default function Register() {
         password: "",
     })
 
-    const [successMessage, setSuccessMessage] = useState("") // State to hold success message
+    const [successMessage, setSuccessMessage] = useState("")
     const { setAppState } = useContext(AppContext)
+    const [passwordStrength, setPasswordStrength] = useState(0)
+    const [passwordValid, setPasswordValid] = useState(false)
+    const [passwordTouched, setPasswordTouched] = useState(false)
 
     const updateUser = (prop) => (e) => {
         setUser({
@@ -23,9 +26,32 @@ export default function Register() {
         })
     }
 
+    const validatePassword = (password) => {
+        const minLength = password.length >= 8
+        const hasUpperCase = /[A-Z]/.test(password)
+        const hasNumber = /[0-9]/.test(password)
+        const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password)
+        const isValid = minLength && hasUpperCase && hasNumber && hasSpecialChar
+
+        setPasswordValid(isValid)
+
+        let strength = 0
+        if (minLength) strength += 25
+        if (hasUpperCase) strength += 25
+        if (hasNumber) strength += 25
+        if (hasSpecialChar) strength += 25
+        setPasswordStrength(strength)
+
+        return isValid
+    }
+
     const register = async () => {
         if (!user.email || !user.password) {
             return alert("No credentials provided!")
+        }
+
+        if (!passwordValid) {
+            return alert("Password does not meet the requirements.")
         }
 
         try {
@@ -33,7 +59,7 @@ export default function Register() {
             await createUserProfile(user.username, user.firstname, user.lastname, credential.user.uid, user.email)
 
             setAppState({ user: credential.user, userData: null })
-            setSuccessMessage("Registration successful! You can now use our application.") // Set success message
+            setSuccessMessage("Registration successful! You can now use our application.")
         } catch (error) {
             alert(error.message)
         }
@@ -44,10 +70,10 @@ export default function Register() {
             sx={{
                 display: "flex",
                 justifyContent: "center",
-                alignItems: "flex-start", // Align closer to the top
+                alignItems: "flex-start",
                 height: "100vh",
-                overflow: "hidden", // Prevent scrolling
-                paddingTop: 5, // Add some padding from the top
+                overflow: "hidden",
+                paddingTop: 5,
             }}
         >
             <Paper
@@ -83,7 +109,21 @@ export default function Register() {
                             <TextField fullWidth label="Email" type="email" value={user.email} onChange={updateUser("email")} variant="outlined" />
                         </Grid>
                         <Grid item xs={12}>
-                            <TextField fullWidth label="Password" type="password" value={user.password} onChange={updateUser("password")} variant="outlined" />
+                            <TextField
+                                fullWidth
+                                label="Password"
+                                type="password"
+                                value={user.password}
+                                onChange={(e) => {
+                                    updateUser("password")(e)
+                                    setPasswordTouched(true)
+                                    validatePassword(e.target.value)
+                                }}
+                                variant="outlined"
+                                error={passwordTouched && !passwordValid}
+                                helperText={passwordTouched && !passwordValid ? "Password must contain at least one uppercase letter, one number, and one special character." : ""}
+                            />
+                            <LinearProgress variant="determinate" value={passwordStrength} sx={{ marginTop: 2 }} />
                         </Grid>
                         <Grid item xs={12}>
                             <Button fullWidth variant="contained" color="primary" onClick={register} sx={{ padding: 1 }}>
